@@ -398,7 +398,7 @@ textarea.field{display:block;width:100%;background:var(--bg);border:1px solid va
     <div class="check" data-test="fk-cpu-reg" data-label="No startup trick rewriting the CPU name" data-how="The common scam rewrites Windows' CPU name on every startup. Compare what Windows stores:<br><code class=&quot;cmd&quot;>reg query &quot;HKLM\HARDWARE\DESCRIPTION\System\CentralProcessor\0&quot; /v ProcessorNameString</code><br>with the name in CPU-Z or the BIOS. If they differ, the name is being faked. To find the culprit (PowerShell): <code class=&quot;cmd&quot;>Get-ScheduledTask | Where-Object { ($_.Actions | Out-String) -match 'ProcessorNameString|CentralProcessor|\.reg|\.bat' } | Format-Table TaskName,TaskPath</code> Also press Win+R, type <code class=&quot;cmd&quot;>shell:startup</code>, and look for odd .bat or .reg files."></div>
     <div class="check" data-test="fk-ram" data-label="RAM size is real" data-how="Task Manager → Performance → Memory should show the same total as the BIOS, plus &quot;Slots used&quot;. The in-browser RAM test can't measure total size, because browsers limit how much memory one tab may use."></div>
     <div class="check" data-test="fk-ssd" data-label="SSD really holds its stated capacity (only if it's an unknown brand)" data-how="Fake-capacity drives report e.g. 1 TB but store far less, and anything written past the real size gets corrupted. If <code class=&quot;cmd&quot;>Get-PhysicalDisk | Format-Table FriendlyName,Size</code> shows a brand you don't recognize, run <b>H2testw</b> on the free space (it writes and verifies everything; allow 30+ minutes). Samsung, WD, Kingston, Crucial, Micron, SK hynix and Kioxia drives aren't a concern."></div>
-    <div class="check" data-test="fk-perf" data-label="Performance matches the advertised CPU and GPU" data-how="Plugged in, in performance mode, run <b>Cinebench R23</b> (CPU) or <b>3DMark Time Spy</b> (GPU) and compare with online results for that exact chip. Results 30% or more below normal, with normal temperatures, point to weaker parts than claimed. Check the CPU &amp; GPU stress tab first to rule out overheating."></div>
+    <div class="check" data-test="fk-perf" data-label="Performance matches the advertised CPU and GPU" data-how="Use the <b>Expected performance</b> panel in the CPU &amp; GPU stress tab: plugged in, in performance mode, run <b>Cinebench R23</b> (CPU) and <b>3DMark Time Spy</b> (GPU) and enter the scores. Results 30% or more below normal, with normal temperatures, point to weaker parts than claimed. Check the CPU &amp; GPU stress tab first to rule out overheating."></div>
   </div>
 </section>
 
@@ -552,6 +552,29 @@ textarea.field{display:block;width:100%;background:var(--bg);border:1px solid va
   <p class="lead">Loads the processor and graphics so you can hear the fans, feel the heat and catch crashes. Run each for at least 5 minutes, with the charger plugged in.</p>
   <div class="note">It's normal for the laptop to get hot and loud. It's <b>not</b> normal for it to shut off, freeze, show colored artifacts, or for the fans to grind or rattle. For exact temperatures, run <b>HWiNFO</b> (Windows) alongside. CPU under ~95°C and GPU under ~87°C is generally OK.</div>
 
+  <div class="card" id="benchBox">
+    <h3 style="margin-top:0">Expected performance for these parts</h3>
+    <p class="muted" style="margin:0 0 14px;font-size:.9rem">The checker knows what score this laptop's CPU and GPU should get. Run the two free benchmarks below <b>plugged in, in performance mode</b>, type in your scores, and it tells you if the laptop performs as it should.</p>
+    <div class="grid2">
+      <div>
+        <label class="f">GPU<select class="field meta" data-k="bGpuSel" id="benchGpuSel"></select></label>
+        <div id="benchGpuInfo"></div>
+        <label class="f" style="margin-top:12px">Your 3DMark Time Spy <u>Graphics</u> score<input class="field meta" data-k="bGpuScore" type="number" min="0" placeholder="e.g. 10200"></label>
+        <div id="benchGpuRes"></div>
+      </div>
+      <div>
+        <label class="f">CPU<select class="field meta" data-k="bCpuSel" id="benchCpuSel"></select></label>
+        <div id="benchCpuInfo"></div>
+        <label class="f" style="margin-top:12px">Your Cinebench R23 <u>Multi Core</u> score<input class="field meta" data-k="bCpuScore" type="number" min="0" placeholder="e.g. 13000"></label>
+        <div id="benchCpuRes"></div>
+      </div>
+    </div>
+    <div class="tip" style="margin-bottom:0"><b>How to run them (about 15 minutes):</b><br>
+      <b>GPU:</b> install Steam, get the free <b>3DMark Demo</b>, run <b>Time Spy</b>, and use the <b>Graphics score</b> (not the overall score).<br>
+      <b>CPU:</b> download <b>Cinebench R23</b> from maxon.net (R23, not 2024, because the numbers differ), click Start next to <b>Multi Core</b>, and wait the full 10 minutes.<br>
+      Expected scores are averages from <a href="https://www.notebookcheck.net/" target="_blank" rel="noopener">notebookcheck.net</a> reviews. The same chip can score 20–30% lower in a thin laptop with lower power limits, which is normal. Use these to catch big problems, not small differences.</div>
+  </div>
+
   <div class="card">
     <h3 style="margin-top:0">CPU stress</h3>
     <div class="row">
@@ -591,6 +614,7 @@ textarea.field{display:block;width:100%;background:var(--bg);border:1px solid va
     <div class="check" data-test="cpu-stress" data-label="Stays stable under CPU load (no crash, freeze or big throttling)"></div>
     <div class="check" data-test="gpu-stress" data-label="Stays stable under GPU load (no artifacts, crash or black screen)"></div>
     <div class="check" data-test="combo-stress" data-label="Stays stable with CPU + GPU loaded together for 5+ minutes"></div>
+    <div class="check" data-test="perf-bench" data-label="Benchmark scores are normal for this CPU and GPU (expected performance panel above)"></div>
     <div class="check" data-test="fans" data-label="Fans spin up, sound smooth (no grinding/rattling); air comes out the vents"></div>
   </div>
 </section>
@@ -854,7 +878,8 @@ document.addEventListener('input',e=>{
   if(e.target.matches('.meta')){const k=e.target.dataset.k;state.meta[k]=e.target.value;save();
     document.querySelectorAll(`.meta[data-k="${k}"]`).forEach(i=>{if(i!==e.target)i.value=e.target.value;});
     if(k==='price'&&$('#s-report').classList.contains('active'))buildNego();
-    if(k==='fkGpuAd')renderFakeGpu();else if(k.startsWith('fk'))fkCompare();}
+    if(k==='fkGpuAd')renderFakeGpu();else if(k.startsWith('fk'))fkCompare();
+    if(/^b(Gpu|Cpu)/.test(k))renderBench();}
   if(e.target.matches('.amt input')){const v=e.target.value.trim();if(v==='')delete state.deduct[e.target.dataset.id];else state.deduct[e.target.dataset.id]=Math.max(0,+v||0);save();negoTotals();}
 });
 document.querySelectorAll('.meta').forEach(i=>i.value=state.meta[i.dataset.k]||'');
@@ -885,6 +910,7 @@ function showFromHash(){
   if(cur==='start')buildStartSummary();
   if(cur==='info')buildInfo();
   if(cur==='fake')buildFake();
+  if(cur==='stress')renderBench();
   if(cur==='input')sizePad();
   if(cur!=='refresh'&&motionOn)toggleMotion();
   window.scrollTo(0,0);
@@ -1000,8 +1026,7 @@ function gpuCard(g,label){
   </table></div>`;
 }
 function renderFakeGpu(){
-  if(!fkGpuCache){const a=parseGpu(gpuProbe()),b=parseGpu(gpuProbe('high-performance'));fkGpuCache={a,b};}
-  const{a,b}=fkGpuCache,two=a.dev&&b.dev&&a.dev!==b.dev;
+  const{a,b}=gpuProbeCached(),two=a.dev&&b.dev&&a.dev!==b.dev;
   $('#fkGpu').innerHTML=two?gpuCard(a,'GPU 1 (default)')+gpuCard(b,'GPU 2 (high performance)'):gpuCard(b.dev?b:a);
 }
 function buildFake(){renderFakeGpu();fkCompare();}
@@ -1014,6 +1039,83 @@ function fkCompare(){
   el.innerHTML=base+(real===want?'<p style="color:var(--pass);margin-bottom:0">Matches.</p>':
     real<want?`<div class="note" style="border-left-color:var(--fail);background:var(--fail-bg)"><b>Fewer threads than the advertised CPU.</b> This laptop has a weaker CPU than claimed, even if Windows shows the right name. (Rare exception: someone limited the processor count in msconfig → Boot → Advanced options. Check that it's unticked.)</div>`:
     `<div class="note">More threads than expected. Double-check the thread count you entered; it may be a different, stronger CPU.</div>`);
+}
+
+/* ============ EXPECTED PERFORMANCE ============ */
+/* Average scores from notebookcheck.net's mobile benchmark lists (Dec 2026), across all reviewed laptops.
+   GPU: 3DMark Time Spy Graphics score. CPU: Cinebench R23 Multi Core. Approximate: laptops differ by power limit. */
+const BENCH_GPU=[
+ ['GeForce MX450',1900],['GeForce MX550',2470],['GeForce GTX 1650',3488],['GeForce GTX 1650 Ti',3618],['GeForce GTX 1660 Ti',5659],
+ ['GeForce RTX 2050',3220],['GeForce RTX 2060',6141],['GeForce RTX 3050',4600],['GeForce RTX 3050 Ti',5205],['GeForce RTX 3060',8222],
+ ['GeForce RTX 3070',9619],['GeForce RTX 3070 Ti',10462],['GeForce RTX 3080',10752],['GeForce RTX 3080 Ti',12269],
+ ['GeForce RTX 4050',8125],['GeForce RTX 4060',10338],['GeForce RTX 4070',11960],['GeForce RTX 4080',18441],['GeForce RTX 4090',21251],
+ ['GeForce RTX 5050',8941],['GeForce RTX 5060',12052],['GeForce RTX 5070',13563],['GeForce RTX 5070 Ti',17021],['GeForce RTX 5080',21453],['GeForce RTX 5090',24521],
+ ['Radeon 680M',2298],['Radeon 780M',2808],['Radeon 880M',3335],['Radeon 890M',3421],['Radeon 8060S',11018],
+ ['Radeon RX 6500M',4372],['Radeon RX 6600M',7840],['Radeon RX 6700M',8989],['Radeon RX 6800M',11257],['Radeon RX 7600S',9203],['Radeon RX 7600M XT',9856],
+ ['Iris Xe Graphics (96 EU)',1561],['Arc Graphics (8-core, Meteor Lake)',3271],['Arc 140V',4044],['Arc 140T',3843],['Arc A370M',3885],['Arc A770M',10783],
+];
+const BENCH_CPU=[
+ ['Core i7-10750H',7464],['Core i5-11400H',8451],['Core i7-11800H',12197],['Core i5-1235U',6623],['Core i7-1255U',8285],
+ ['Core i5-12450H',8823],['Core i5-12500H',13461],['Core i7-12650H',12074],['Core i7-12700H',16308],['Core i9-12900H',15947],
+ ['Core i5-1335U',8890],['Core i5-13420H',11084],['Core i5-13450HX',16797],['Core i5-13500H',14081],['Core i7-13620H',15176],
+ ['Core i7-13650HX',20325],['Core i7-13700H',15474],['Core i7-13700HX',20479],['Core i9-13900H',17471],['Core i9-13980HX',30273],
+ ['Core i7-14650HX',24455],['Core i7-14700HX',24595],['Core i9-14900HX',30055],
+ ['Core Ultra 5 125H',12805],['Core Ultra 7 155H',15028],['Core Ultra 7 255H',17845],['Core Ultra 9 275HX',35589],['Core Ultra 5 226V',9848],['Core Ultra 7 258V',10301],
+ ['Core 5 210H',11830],['Core 7 240H',15225],
+ ['Ryzen 5 4600H',8072],['Ryzen 7 4800H',11136],['Ryzen 5 5500U',7186],['Ryzen 5 5600H',9564],['Ryzen 7 5700U',8650],['Ryzen 7 5800H',12092],['Ryzen 9 5900HX',12845],
+ ['Ryzen 5 6600H',10322],['Ryzen 7 6800H',13094],['Ryzen 5 7530U',8361],['Ryzen 5 7535HS',8613],['Ryzen 7 7735HS',13106],['Ryzen 5 7640HS',12554],
+ ['Ryzen 7 7840HS',16156],['Ryzen 7 7840U',12719],['Ryzen 9 7940HS',16713],['Ryzen 9 7945HX',33459],['Ryzen 5 8645HS',13220],['Ryzen 7 8845HS',16192],
+ ['Ryzen 7 260',17212],['Ryzen AI 7 350',16015],['Ryzen AI 9 HX 370',21761],['Ryzen 9 8945HX',34603],
+];
+const benchToks=s=>String(s||'').toLowerCase().replace(/\((tm|r)\)|™|®/g,' ').replace(/[\[\](),\/-]/g,' ').split(/\s+/).filter(Boolean);
+/* Words a text must contain to match a reference: its model numbers (4060, 680m, 12450h) and variant words,
+   or for names without numbers (Iris Xe, Arc) its distinctive words. Text in parentheses is only a description. */
+function benchReq(name){
+  const t=benchToks(String(name).replace(/\(.*?\)/g,' '));
+  const num=t.filter(w=>/\d/.test(w)&&w.length>1);
+  if(num.length)return num.concat(t.filter(w=>['ti','xt','super'].includes(w)));
+  return t.filter(w=>!['geforce','radeon','graphics','intel','amd','nvidia'].includes(w));
+}
+/* The most specific reference whose required words all appear in the text, or -1 */
+function benchFind(list,text){
+  const have=new Set(benchToks(text));let best=-1,bestScore=0;
+  if(!have.size)return -1;
+  list.forEach(([n],i)=>{const r=benchReq(n);if(!r.length||!r.every(w=>have.has(w)))return;
+    const sc=r.length+(r.some(w=>/\d/.test(w))?0.5:0);if(sc>bestScore){best=i;bestScore=sc;}});
+  return best;
+}
+function gpuProbeCached(){if(!fkGpuCache){fkGpuCache={a:parseGpu(gpuProbe()),b:parseGpu(gpuProbe('high-performance'))};}return fkGpuCache;}
+function benchDetectGpu(){
+  const{a,b}=gpuProbeCached(),g=b.dev?b:a;
+  const official=g.dev?gpuDbName(g.ven,g.dev):null;
+  let i=official?benchFind(BENCH_GPU,official):-1;if(i>=0)return{i,from:'the GPU\'s hardware ID'};
+  i=benchFind(BENCH_GPU,state.meta.fkGpuAd);if(i>=0)return{i,from:'the advertised GPU'};
+  return{i:-1};
+}
+function benchVerdict(score,avg){
+  const r=score/avg,pct=Math.round(r*100);
+  if(r>=1.15)return{cls:'good',t:`Above average (${pct}%)`,d:'Faster than the typical laptop with this chip. Usually a well-cooled, high-power model.'};
+  if(r>=0.8)return{cls:'good',t:`Normal (${pct}% of average)`,d:'In the normal range for this chip.'};
+  if(r>=0.65)return{cls:'mid',t:`A bit low (${pct}% of average)`,d:'Check it\'s plugged in, in performance mode (ASUS: Armoury Crate "Turbo" or Fn+F5), and not overheating. Thin laptops with low power limits can also land here, so compare with reviews of this exact model.'};
+  return{cls:'bad',t:`Too low (${pct}% of average)`,d:'Much slower than this chip should be. Likely causes: overheating (dried paste, dusty fans), a weak or wrong charger, a worn battery limiting power, or weaker parts than claimed. Check the CPU & GPU stress results and the Fake or renamed parts tab.'};
+}
+function renderBench(){
+  const box=$('#benchBox');if(!box)return;
+  ['Gpu','Cpu'].forEach(kind=>{
+    const list=kind==='Gpu'?BENCH_GPU:BENCH_CPU,sel=$('#bench'+kind+'Sel');
+    if(!sel.options.length){sel.innerHTML='<option value="">Auto-detect</option>'+list.map(([n],i)=>`<option value="${i}">${esc(n)}</option>`).join('');sel.value=state.meta['b'+kind+'Sel']||'';}
+    let idx,from;
+    if(sel.value!==''){idx=+sel.value;from='your choice';}
+    else if(kind==='Gpu'){const d=benchDetectGpu();idx=d.i;from=d.from;}
+    else{idx=benchFind(BENCH_CPU,state.meta.fkCpu);from='the advertised CPU';}
+    const info=$('#bench'+kind+'Info'),res=$('#bench'+kind+'Res'),score=parseFloat(state.meta['b'+kind+'Score'])||0;
+    if(idx<0){info.innerHTML=kind==='Gpu'?'<span class="muted">Couldn\'t match this GPU to the reference list. Pick it from the list, or compare your score with reviews of this exact laptop.</span>':'<span class="muted">Type the CPU model in the "Advertised CPU" box (Fake or renamed parts tab) or pick it from the list.</span>';res.innerHTML='';return;}
+    const [name,avg]=list[idx];
+    info.innerHTML=`<div class="stat" style="margin-top:10px">Expected for ${esc(name)}<b>~${avg.toLocaleString()}</b><span class="muted" style="text-transform:none;letter-spacing:0">average · picked from ${from}</span></div>`;
+    if(!score){res.innerHTML='';return;}
+    const v=benchVerdict(score,avg);
+    res.innerHTML=`<div class="verdict ${v.cls}" style="margin:12px 0 0"><b>${v.t}</b>${v.d}</div>`;
+  });
 }
 
 /* ============ SCREEN TEST ============ */
@@ -1514,6 +1616,7 @@ const DEDUCT={
   'fk-gpu-auto':{walk:'A renamed or fake part means the seller is misrepresenting what you\'re buying.'},'fk-threads':{walk:'A renamed or fake part means the seller is misrepresenting what you\'re buying.'},'fk-gpu-id':{walk:'A renamed or fake part means the seller is misrepresenting what you\'re buying.'},'fk-bios-cpu':{walk:'A renamed or fake part means the seller is misrepresenting what you\'re buying.'},'fk-cpuz':{walk:'A renamed or fake part means the seller is misrepresenting what you\'re buying.'},'fk-cpu-reg':{walk:'A renamed or fake part means the seller is misrepresenting what you\'re buying.'},
   'fk-ram':{g:'ram',note:'Less RAM than advertised.'},'fk-ssd':{g:'ssd',note:'A fake-capacity SSD corrupts data. Replace it before trusting the laptop with files.'},
   'fk-perf':{p:10,why:'Slower than the advertised parts',note:'Rule out overheating first (CPU & GPU stress tab).'},
+  'perf-bench':{p:8,why:'Slower than this CPU/GPU should be',note:'Usually overheating, a weak charger or power limits. A cleaning and new thermal paste often fixes it; if not, the parts may be weaker than claimed.'},
   'wr-box':{p:2,why:'Missing box or accessories'},'wr-stolen':{walk:'Possibly stolen. Don\'t buy, at any price.'},
 };
 function parsePrice(v){v=String(v||'').trim();if(!v)return 0;const n=parseFloat(v.replace(/[^\d.]/g,''));if(!isFinite(n))return 0;return /\dk\b|\d\s*k$/i.test(v)?n*1000:n;}

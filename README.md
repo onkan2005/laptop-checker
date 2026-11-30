@@ -1,6 +1,6 @@
 # Used Laptop Checker
 
-A free, single-page web app for testing a second-hand laptop before you buy it. Open it **on the laptop you're checking** and go through each tab. It has 103 checks, and the report gives a verdict (walk away / negotiate / looks good) based on what failed.
+A free, single-page web app for testing a second-hand laptop before you buy it. Open it **on the laptop you're checking** and go through each tab. It has 104 checks, and the report gives a verdict (walk away / negotiate / looks good) based on what failed.
 
 ## What it tests
 
@@ -17,6 +17,7 @@ A free, single-page web app for testing a second-hand laptop before you buy it. 
 - CPU stress: uses all threads, with a throttling (score drop) indicator
 - GPU stress: WebGL shader load with an FPS counter and fullscreen mode
 - CPU + GPU combined stress (worst-case heat and power)
+- Expected performance: shows the typical Cinebench R23 and 3DMark Time Spy scores for the detected GPU and advertised CPU (averages from notebookcheck.net reviews), and rates your scores as normal, a bit low or too low
 - RAM test: fills memory with patterns and verifies it twice (normal + inverted)
 - Drive test: writes, reads back and verifies a temporary file, with rough write/read speeds
 - Battery drain test: measures %/hour on battery and estimates full runtime
