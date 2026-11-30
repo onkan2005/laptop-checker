@@ -1,11 +1,12 @@
 # Used Laptop Checker
 
-A free, single-page web app for testing a second-hand laptop before you buy it. Open it **on the laptop you're checking** and go through each tab. It has 94 checks, and the report gives a verdict (walk away / negotiate / looks good) based on what failed.
+A free, single-page web app for testing a second-hand laptop before you buy it. Open it **on the laptop you're checking** and go through each tab. It has 103 checks, and the report gives a verdict (walk away / negotiate / looks good) based on what failed.
 
 ## What it tests
 
 **Automatic / interactive tests**
 - System info: OS, CPU threads, GPU name, screen resolution, HDR, touch, live battery level/charging
+- Fake or renamed parts: compares the GPU name with its hardware maker and device ID (with a PCI database lookup) and the CPU thread count with the advertised CPU, plus BIOS, CPU-Z/GPU-Z, Device Manager ID, startup-rename and fake-SSD checks
 - Screen test: full-screen colors, backlight bleed, gradients, checkerboard, stuck-pixel flasher, lid-flex flicker, viewing angles
 - Refresh rate: measures the real Hz, plus a motion smoothness test
 - Keyboard: on-screen layout that lights up each key, key rollover (how many keys register at once) and key chatter (double-firing) detection

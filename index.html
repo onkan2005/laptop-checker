@@ -345,6 +345,61 @@ textarea.field{display:block;width:100%;background:var(--bg);border:1px solid va
   </div>
 </section>
 
+<!-- ================= FAKE / RENAMED PARTS ================= -->
+<section id="s-fake" data-title="Fake or renamed parts" data-group="Automatic tests">
+  <h2>Fake or renamed parts</h2>
+  <p class="lead">Scammers can make Windows show a better CPU or GPU name than what's really inside. A web page can't read the chips directly, so this tab compares what the laptop <b>says it is</b> with things that are much harder to fake.</p>
+
+  <div class="card">
+    <h3 style="margin-top:0">What can and can't be faked</h3>
+    <div class="grid2">
+      <div><b style="color:var(--pass)">Hard to fake</b>
+        <ul class="muted" style="font-size:.88rem">
+          <li>The GPU's <b>hardware ID</b> (checked below)</li>
+          <li>The CPU's <b>thread count</b> (checked below)</li>
+          <li>The <b>BIOS</b> screen, <b>CPU-Z</b> and <b>GPU-Z</b>, which read the chips themselves</li>
+          <li>Measured results: GPU FPS, CPU score, refresh rate, battery drain</li>
+        </ul></div>
+      <div><b style="color:var(--fail)">Easy to fake (just a name)</b>
+        <ul class="muted" style="font-size:.88rem">
+          <li>CPU name in Task Manager, msinfo32 and Settings → About</li>
+          <li>GPU name in Device Manager, dxdiag and the System info tab</li>
+          <li>Model name on Windows' About page</li>
+        </ul></div>
+    </div>
+    <div class="tip" style="margin-bottom:0">Rule of thumb: trust what the laptop <b>does</b>, not what it <b>says it is</b>. If the name says high-end but the scores look low-end, believe the scores.</div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">GPU: name vs hardware ID</h3>
+    <div id="fkGpu" class="muted">Reading…</div>
+    <p class="muted" style="font-size:.85rem;margin-bottom:0">The <b>name</b> comes from the driver and can be edited. The <b>maker</b> and <b>device ID</b> come from the chip itself. Look the ID up in the PCI database: it should list the same GPU as the name, usually with "Mobile" or "Max-Q" for laptops (e.g. "GeForce RTX 4060 Max-Q / Mobile"). Chrome usually shows only the GPU it's currently using. On laptops with two GPUs, check the other one with the Device Manager command below.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">CPU: thread count vs the ad</h3>
+    <div class="grid2">
+      <label class="f">Advertised CPU<input class="field meta" data-k="fkCpu" placeholder="e.g. Ryzen 7 7435HS"></label>
+      <label class="f">Its official thread count<input class="field meta" data-k="fkThreads" type="number" min="1" placeholder="e.g. 16"></label>
+    </div>
+    <div class="row" style="margin-top:10px"><a class="btn" id="fkLookup" target="_blank" rel="noopener" href="#">Look up thread count ↗</a></div>
+    <div id="fkCpuRes" style="margin-top:12px"></div>
+    <p class="muted" style="font-size:.85rem;margin-bottom:0">The browser counts threads from the processor itself, so a renamed CPU still shows its real count. A renamed i3 or Ryzen 3 usually has far fewer threads than the i7 or Ryzen 7 it's pretending to be. Intel 12th gen and newer mix performance and efficiency cores, so use the <b>total threads</b> from the official spec page. Use Chrome or Edge, which report the real number.</p>
+  </div>
+
+  <div class="card">
+    <div class="check" data-test="fk-gpu-auto" data-label="GPU hardware ID matches the GPU name and the ad (automatic check above)"></div>
+    <div class="check" data-test="fk-threads" data-label="Thread count matches the advertised CPU (automatic check above)"></div>
+    <div class="check" data-test="fk-gpu-id" data-label="Device Manager hardware IDs match the advertised GPU (checks both GPUs)" data-how="PowerShell: <code class=&quot;cmd&quot;>Get-PnpDevice -Class Display | Format-Table FriendlyName,InstanceId -AutoSize</code><br>FriendlyName is the editable name. In InstanceId, the part after <b>VEN_</b> is the maker (10DE = NVIDIA, 1002 = AMD, 8086 = Intel) and the part after <b>DEV_</b> is the model. Look up the pair at <a href=&quot;https://pci-ids.ucw.cz/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>pci-ids.ucw.cz</a>. It should name the same GPU."></div>
+    <div class="check" data-test="fk-bios-cpu" data-label="BIOS shows the same CPU and RAM as the ad" data-how="Restart and tap the BIOS key (<b>ASUS: F2</b>; others F2 / Del / F10 / F1). On ASUS the EZ Mode main page lists the CPU and total memory. The BIOS reads the name from the chip before Windows starts, so a Windows rename can't change it."></div>
+    <div class="check" data-test="fk-cpuz" data-label="CPU-Z and GPU-Z agree with the ad" data-how="Download them yourself, only from <b>cpuid.com</b> (CPU-Z) and <b>techpowerup.com</b> (GPU-Z). Never run tools the seller hands you. CPU-Z: CPU tab → Name and Specification. GPU-Z reads the GPU's ID and shows a warning if it detects a fake."></div>
+    <div class="check" data-test="fk-cpu-reg" data-label="No startup trick rewriting the CPU name" data-how="The common scam rewrites Windows' CPU name on every startup. Compare what Windows stores:<br><code class=&quot;cmd&quot;>reg query &quot;HKLM\HARDWARE\DESCRIPTION\System\CentralProcessor\0&quot; /v ProcessorNameString</code><br>with the name in CPU-Z or the BIOS. If they differ, the name is being faked. To find the culprit (PowerShell): <code class=&quot;cmd&quot;>Get-ScheduledTask | Where-Object { ($_.Actions | Out-String) -match 'ProcessorNameString|CentralProcessor|\.reg|\.bat' } | Format-Table TaskName,TaskPath</code> Also press Win+R, type <code class=&quot;cmd&quot;>shell:startup</code>, and look for odd .bat or .reg files."></div>
+    <div class="check" data-test="fk-ram" data-label="RAM size is real" data-how="Task Manager → Performance → Memory should show the same total as the BIOS, plus &quot;Slots used&quot;. The in-browser RAM test can't measure total size, because browsers limit how much memory one tab may use."></div>
+    <div class="check" data-test="fk-ssd" data-label="SSD really holds its stated capacity (only if it's an unknown brand)" data-how="Fake-capacity drives report e.g. 1 TB but store far less, and anything written past the real size gets corrupted. If <code class=&quot;cmd&quot;>Get-PhysicalDisk | Format-Table FriendlyName,Size</code> shows a brand you don't recognize, run <b>H2testw</b> on the free space (it writes and verifies everything; allow 30+ minutes). Samsung, WD, Kingston, Crucial, Micron, SK hynix and Kioxia drives aren't a concern."></div>
+    <div class="check" data-test="fk-perf" data-label="Performance matches the advertised CPU and GPU" data-how="Plugged in, in performance mode, run <b>Cinebench R23</b> (CPU) or <b>3DMark Time Spy</b> (GPU) and compare with online results for that exact chip. Results 30% or more below normal, with normal temperatures, point to weaker parts than claimed. Check the CPU &amp; GPU stress tab first to rule out overheating."></div>
+  </div>
+</section>
+
 <!-- ================= DISPLAY ================= -->
 <section id="s-display" data-title="Screen test" data-group="Automatic tests">
   <h2>Screen test</h2>
@@ -767,7 +822,7 @@ document.querySelectorAll('main section').forEach(sec=>{
 });
 const itemCount={};
 /* A failure on any of these is usually a reason to walk away */
-const CRIT=new Set(['phy-flat','phy-liquid','sp-bios','sw-managed','sw-mac-lock','sw-bitlocker','wr-serial','wr-stolen','ram-test','cpu-stress','gpu-stress','combo-stress','pw-restart']);
+const CRIT=new Set(['phy-flat','phy-liquid','sp-bios','sw-managed','sw-mac-lock','sw-bitlocker','wr-serial','wr-stolen','ram-test','cpu-stress','gpu-stress','combo-stress','pw-restart','fk-gpu-auto','fk-threads','fk-gpu-id','fk-bios-cpu','fk-cpuz','fk-cpu-reg']);
 document.querySelectorAll('.check[data-test]').forEach(el=>{
   const id=el.dataset.test, sec=el.closest('section');
   TESTS.push({id,label:el.dataset.label,section:sec.id,title:sec.dataset.title,crit:CRIT.has(id)});
@@ -796,7 +851,8 @@ document.addEventListener('input',e=>{
   if(e.target.matches('.res input')){state.notes[e.target.parentElement.dataset.id]=e.target.value;save();}
   if(e.target.matches('.meta')){const k=e.target.dataset.k;state.meta[k]=e.target.value;save();
     document.querySelectorAll(`.meta[data-k="${k}"]`).forEach(i=>{if(i!==e.target)i.value=e.target.value;});
-    if(k==='price'&&$('#s-report').classList.contains('active'))buildNego();}
+    if(k==='price'&&$('#s-report').classList.contains('active'))buildNego();
+    if(k.startsWith('fk'))fkCompare();}
   if(e.target.matches('.amt input')){const v=e.target.value.trim();if(v==='')delete state.deduct[e.target.dataset.id];else state.deduct[e.target.dataset.id]=Math.max(0,+v||0);save();negoTotals();}
 });
 document.querySelectorAll('.meta').forEach(i=>i.value=state.meta[i.dataset.k]||'');
@@ -826,6 +882,7 @@ function showFromHash(){
   if(cur==='report')buildReport();
   if(cur==='start')buildStartSummary();
   if(cur==='info')buildInfo();
+  if(cur==='fake')buildFake();
   if(cur==='input')sizePad();
   if(cur!=='refresh'&&motionOn)toggleMotion();
   window.scrollTo(0,0);
@@ -860,9 +917,9 @@ async function buildInfo(){
     os=`${h.platform} ${v||''} ${h.architecture?'('+h.architecture+')':''}`;}}catch(e){}
   rows.push(['Operating system',os||'—']);
   rows.push(['Browser',nav.userAgent]);
-  rows.push(['CPU threads (logical cores)',nav.hardwareConcurrency||'Hidden by browser']);
+  rows.push(['CPU threads (logical cores)',nav.hardwareConcurrency?nav.hardwareConcurrency+' <span class="muted">Counted from the processor itself. Compare it with the advertised CPU in the Fake or renamed parts tab.</span>':'Hidden by browser']);
   rows.push(['RAM (browser estimate)',nav.deviceMemory?`≥ ${nav.deviceMemory} GB <span class="muted">(browsers cap this at 8 GB. Check Task Manager for the real amount)</span>`:'Hidden by browser']);
-  rows.push(['Graphics (GPU)',esc(gpu)+(/intel|uhd|iris|radeon\(tm\) graphics|vega|apple/i.test(gpu)?' <span class="muted">If the laptop has a dedicated GPU, this may only be the integrated one. See the GPU tip in the stress tab.</span>':'')]);
+  rows.push(['Graphics (GPU)',esc(gpu)+(/intel|uhd|iris|radeon\(tm\) graphics|vega|apple/i.test(gpu)?' <span class="muted">If the laptop has a dedicated GPU, this may only be the integrated one. See the GPU tip in the stress tab.</span>':'')+' <span class="muted">This name comes from the driver and can be faked. The Fake or renamed parts tab checks it against the hardware ID.</span>']);
   const sw=screen.width,sh=screen.height,dpr=devicePixelRatio||1;
   rows.push(['Screen resolution',`${Math.round(sw*dpr)} × ${Math.round(sh*dpr)} px <span class="muted">(${sw}×${sh} at ${Math.round(dpr*100)}% scaling)</span>`]);
   rows.push(['Color depth',screen.colorDepth+'-bit']);
@@ -878,6 +935,50 @@ async function buildInfo(){
       $('#batTable').innerHTML=`<tr><td>Charge level</td><td>${Math.round(b.level*100)}%</td></tr><tr><td>Charging</td><td>${b.charging?'<b style="color:var(--pass)">Yes, plugged in</b>':'<b style="color:var(--warn)">No, on battery</b>'}</td></tr><tr><td>Time to full</td><td>${t(b.chargingTime)}</td></tr><tr><td>Estimated time left</td><td>${t(b.dischargingTime)}</td></tr>`;};
       paint();['levelchange','chargingchange','chargingtimechange','dischargingtimechange'].forEach(ev=>b.addEventListener(ev,paint));}catch(e){}
   }else{$('#batTable').innerHTML='<tr><td>Status</td><td>This browser doesn\'t expose battery info. Use Chrome or Edge, or see the Battery tab.</td></tr>';}
+}
+
+/* ============ FAKE / RENAMED PARTS ============ */
+const PCI_VEN={nvidia:'10DE',amd:'1002',ati:'1002',intel:'8086',microsoft:'1414',qualcomm:'5143',apple:'106B'};
+function gpuProbe(pref){
+  try{const c=document.createElement('canvas');const g=c.getContext('webgl',pref?{powerPreference:pref}:undefined);if(!g)return null;
+    const e=g.getExtension('WEBGL_debug_renderer_info');const r=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER);
+    g.getExtension('WEBGL_lose_context')?.loseContext();return r;}catch(e){return null;}
+}
+/* Chrome/Edge on Windows: "ANGLE (<maker>, <driver name> (0x<device id>) Direct3D11 ...)".
+   The maker and device ID come from the hardware; the name in between comes from the driver. */
+function parseGpu(r){
+  const m=/^ANGLE \(([^,]+),\s*(.+?)\s*\(0x([0-9a-f]{4,8})\)/i.exec(r||'');
+  if(!m)return{raw:r};
+  const maker=m[1].trim(),name=m[2].trim(),dev=parseInt(m[3],16).toString(16).toUpperCase().padStart(4,'0');
+  let mk=Object.keys(PCI_VEN).find(k=>maker.toLowerCase().includes(k));if(mk==='ati')mk='amd';
+  const nb=/geforce|rtx|gtx|quadro|nvidia/i.test(name)?'nvidia':/radeon|\bamd\b|\bati\b/i.test(name)?'amd':/intel|iris|uhd|\barc\b/i.test(name)?'intel':null;
+  return{raw:r,maker,name,dev,ven:mk?PCI_VEN[mk]:null,mismatch:!!(nb&&mk&&mk!=='microsoft'&&nb!==mk)};
+}
+function gpuCard(g,label){
+  if(!g.dev)return `<div class="tip">${label?`<b>${esc(label)}:</b> `:''}This browser doesn't show the GPU's hardware ID (only Chrome or Edge on Windows do). Reported: <code>${esc(g.raw||'unknown')}</code>. Use the Device Manager check below.</div>`;
+  const pci=g.ven?`https://pci-ids.ucw.cz/read/PC/${g.ven.toLowerCase()}/${g.dev.toLowerCase()}`:'';
+  return `<div style="margin-bottom:12px">${label?`<h3 style="margin:0 0 8px">${esc(label)}</h3>`:''}<table class="kv">
+    <tr><td>Name (from driver, editable)</td><td>${esc(g.name)}</td></tr>
+    <tr><td>Maker (from hardware)</td><td>${esc(g.maker)}${g.ven?` <span class="muted">vendor ID ${g.ven}</span>`:''}</td></tr>
+    <tr><td>Device ID (from hardware)</td><td>0x${g.dev}${pci?` &nbsp;<a href="${pci}" target="_blank" rel="noopener">look it up ↗</a>`:''}</td></tr>
+    <tr><td>Result</td><td>${g.mismatch?'<b style="color:var(--fail)">MISMATCH: the name claims a different maker than the hardware. The GPU has been renamed.</b>':'<span style="color:var(--pass)">Maker matches the name.</span> <span class="muted">Now open "look it up" and confirm the model is the same as the name and the ad.</span>'}</td></tr>
+  </table></div>`;
+}
+function buildFake(){
+  const a=parseGpu(gpuProbe()),b=parseGpu(gpuProbe('high-performance'));
+  const two=a.dev&&b.dev&&a.dev!==b.dev;
+  $('#fkGpu').innerHTML=two?gpuCard(a,'GPU 1 (default)')+gpuCard(b,'GPU 2 (high performance)'):gpuCard(b.dev?b:a);
+  fkCompare();
+}
+function fkCompare(){
+  const real=navigator.hardwareConcurrency||0,want=parseInt(state.meta.fkThreads)||0,cpu=(state.meta.fkCpu||'').trim(),el=$('#fkCpuRes');
+  $('#fkLookup').href='https://www.google.com/search?q='+encodeURIComponent((cpu||'laptop CPU')+' threads specifications');
+  if(!real){el.innerHTML='<div class="tip">This browser hides the thread count. Use Chrome or Edge.</div>';return;}
+  const base=`<div class="ntot" style="margin-top:0"><div class="stat">Threads on this laptop<b>${real}</b></div><div class="stat">Advertised CPU should have<b>${want||'—'}</b></div></div>`;
+  if(!want){el.innerHTML=base+'<p class="muted" style="font-size:.85rem">Enter the advertised CPU\'s official thread count to compare.</p>';return;}
+  el.innerHTML=base+(real===want?'<p style="color:var(--pass);margin-bottom:0">Matches.</p>':
+    real<want?`<div class="note" style="border-left-color:var(--fail);background:var(--fail-bg)"><b>Fewer threads than the advertised CPU.</b> This laptop has a weaker CPU than claimed, even if Windows shows the right name. (Rare exception: someone limited the processor count in msconfig → Boot → Advanced options. Check that it's unticked.)</div>`:
+    `<div class="note">More threads than expected. Double-check the thread count you entered; it may be a different, stronger CPU.</div>`);
 }
 
 /* ============ SCREEN TEST ============ */
@@ -1375,6 +1476,9 @@ const DEDUCT={
   'sw-install':{p:2,why:'Windows edition or install doesn\'t match'},'sw-tpm':{z:'Usually just a BIOS setting.'},'sw-junk':{g:'reinstall'},
   'wr-serial':{walk:'Serial mismatch: possibly stolen or built from swapped parts.'},
   'wr-online':{p:5,why:'Less (or no) warranty than claimed'},'wr-receipt':{p:5,why:'No proof of purchase'},'wr-transfer':{p:3,why:'Warranty isn\'t transferable'},
+  'fk-gpu-auto':{walk:'A renamed or fake part means the seller is misrepresenting what you\'re buying.'},'fk-threads':{walk:'A renamed or fake part means the seller is misrepresenting what you\'re buying.'},'fk-gpu-id':{walk:'A renamed or fake part means the seller is misrepresenting what you\'re buying.'},'fk-bios-cpu':{walk:'A renamed or fake part means the seller is misrepresenting what you\'re buying.'},'fk-cpuz':{walk:'A renamed or fake part means the seller is misrepresenting what you\'re buying.'},'fk-cpu-reg':{walk:'A renamed or fake part means the seller is misrepresenting what you\'re buying.'},
+  'fk-ram':{g:'ram',note:'Less RAM than advertised.'},'fk-ssd':{g:'ssd',note:'A fake-capacity SSD corrupts data. Replace it before trusting the laptop with files.'},
+  'fk-perf':{p:10,why:'Slower than the advertised parts',note:'Rule out overheating first (CPU & GPU stress tab).'},
   'wr-box':{p:2,why:'Missing box or accessories'},'wr-stolen':{walk:'Possibly stolen. Don\'t buy, at any price.'},
 };
 function parsePrice(v){v=String(v||'').trim();if(!v)return 0;const n=parseFloat(v.replace(/[^\d.]/g,''));if(!isFinite(n))return 0;return /\dk\b|\d\s*k$/i.test(v)?n*1000:n;}
