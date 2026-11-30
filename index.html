@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Used Laptop Checker — test a 2nd-hand laptop before you buy</title>
+<meta name="description" content="Free browser-based checklist and tests for buying a second-hand laptop: dead pixels, refresh rate, keyboard, speakers, mic, webcam, CPU/GPU stress, battery, warranty.">
+<style>
+:root{
+  --bg:#0f1115;--panel:#171a21;--panel2:#1e222b;--line:#2a2f3a;--text:#e7e9ee;--muted:#9aa3b2;
+  --accent:#4f8cff;--pass:#2fb36d;--fail:#e5484d;--skip:#8a8f98;--warn:#f0a020;
+  --radius:10px;font-size:15px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+a{color:var(--accent)}
+header{position:sticky;top:0;z-index:20;background:rgba(15,17,21,.96);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:1.05rem;margin:0;white-space:nowrap}
+.progress{flex:1;min-width:180px;display:flex;align-items:center;gap:10px}
+.bar{flex:1;height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;display:flex}
+.bar span{height:100%}
+.progress small{color:var(--muted);white-space:nowrap}
+.layout{display:flex;min-height:calc(100vh - 54px)}
+nav{width:220px;flex-shrink:0;border-right:1px solid var(--line);padding:12px 8px;position:sticky;top:54px;height:calc(100vh - 54px);overflow:auto}
+nav button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:none;border:0;color:var(--muted);padding:8px 10px;border-radius:8px;cursor:pointer;font:inherit}
+nav button:hover{background:var(--panel2);color:var(--text)}
+nav button.active{background:var(--panel2);color:var(--text);font-weight:600}
+nav .cnt{font-size:.75rem;color:var(--muted)}
+nav .navgroup{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:#5f6775;padding:12px 10px 4px}
+main{flex:1;padding:20px 24px 80px;max-width:1100px;min-width:0}
+section{display:none}
+section.active{display:block}
+h2{margin:0 0 4px;font-size:1.4rem}
+h3{margin:22px 0 8px;font-size:1.05rem}
+.lead{color:var(--muted);margin:0 0 18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit;font-size:.92rem}
+.btn:hover{border-color:#3c4352}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{border-color:var(--fail);color:#ffb4b6}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.check{border-top:1px solid var(--line);padding:12px 0}
+.check:first-child{border-top:0}
+.check .lbl{font-weight:600}
+.check .how{color:var(--muted);font-size:.9rem;margin:4px 0 8px}
+.check .how ol,.check .how ul{margin:4px 0;padding-left:20px}
+.res{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.res button{background:var(--panel2);border:1px solid var(--line);color:var(--muted);padding:4px 10px;border-radius:6px;cursor:pointer;font:inherit;font-size:.85rem}
+.res button.on[data-res=pass]{background:var(--pass);border-color:var(--pass);color:#fff}
+.res button.on[data-res=fail]{background:var(--fail);border-color:var(--fail);color:#fff}
+.res button.on[data-res=skip]{background:var(--skip);border-color:var(--skip);color:#fff}
+.res input{flex:1;min-width:160px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 8px;font:inherit;font-size:.85rem}
+code.cmd{display:inline-block;background:#0a0c10;border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-family:ui-monospace,Consolas,monospace;font-size:.85rem;cursor:copy;color:#cfe1ff;word-break:break-all}
+code.cmd:hover{border-color:var(--accent)}
+code.cmd.copied{border-color:var(--pass)}
+table.kv{width:100%;border-collapse:collapse;font-size:.92rem}
+table.kv td{padding:6px 8px;border-top:1px solid var(--line);vertical-align:top}
+table.kv td:first-child{color:var(--muted);width:38%}
+.note{background:#241e10;border:1px solid #4a3b14;color:#f3d58a;border-radius:8px;padding:10px 12px;font-size:.9rem;margin:10px 0}
+.tip{background:#10202f;border:1px solid #1d3d5c;color:#bcdcff;border-radius:8px;padding:10px 12px;font-size:.9rem;margin:10px 0}
+.big{font-size:2.4rem;font-weight:700;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+input.field,select.field{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 10px;font:inherit;width:100%}
+label.f{display:block;font-size:.85rem;color:var(--muted);margin-bottom:10px}
+/* fullscreen color overlay */
+#overlay{position:fixed;inset:0;z-index:100;display:none;cursor:none}
+#overlay.show{display:block}
+#overlay .hint{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;padding:6px 12px;border-radius:8px;font-size:.85rem;transition:opacity .5s;pointer-events:none}
+/* keyboard */
+#kb{user-select:none}
+.kbrow{display:flex;gap:5px;margin-bottom:5px}
+.key{flex:1 1 0;min-width:0;height:42px;border:1px solid var(--line);background:var(--panel2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.78rem;color:var(--muted);transition:background .08s}
+.key.hit{background:#163d2a;border-color:var(--pass);color:#c9f5dc}
+.key.down{background:var(--pass);color:#fff}
+#extraKeys .key{flex:0 0 auto;padding:0 10px}
+/* touchpad */
+#pad{width:100%;height:300px;background:var(--bg);border:1px dashed #3c4352;border-radius:8px;touch-action:none;display:block}
+.pill{display:inline-block;padding:4px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);font-size:.85rem;margin:2px}
+.pill.ok{background:#163d2a;border-color:var(--pass);color:#c9f5dc}
+.meter{height:16px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pass),var(--warn),var(--fail));transition:width .05s}
+video{max-width:100%;border-radius:8px;background:#000}
+canvas.spark{width:100%;height:90px;background:var(--bg);border-radius:8px;border:1px solid var(--line)}
+#gpuCanvas{width:100%;height:340px;border-radius:8px;background:#000;display:block}
+#motion{width:100%;height:140px;background:#000;border-radius:8px;display:block}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.stat{background:var(--panel2);border-radius:8px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.6rem}
+.rep-item{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:.92rem}
+.rep-item .st{width:60px;flex-shrink:0;font-weight:700}
+.st.pass{color:var(--pass)}.st.fail{color:var(--fail)}.st.skip{color:var(--skip)}.st.none{color:#5f6775}
+.tag-crit{display:inline-block;font-size:.7rem;font-weight:700;color:#ffb4b6;border:1px solid var(--fail);border-radius:99px;padding:0 7px;margin-left:6px;vertical-align:middle}
+.verdict{border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;font-size:1.05rem}
+.verdict b{display:block;font-size:1.3rem}
+.verdict.bad{background:#3a1416;border:1px solid var(--fail)}
+.verdict.mid{background:#3a2a10;border:1px solid var(--warn)}
+.verdict.good{background:#12301f;border:1px solid var(--pass)}
+.verdict.none{background:var(--panel2);border:1px solid var(--line)}
+.log{font-family:ui-monospace,Consolas,monospace;font-size:.82rem;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;max-height:160px;overflow:auto;white-space:pre-wrap}
+.menu-toggle{display:none}
+@media (max-width:820px){
+  nav{position:fixed;left:0;top:54px;background:var(--bg);z-index:30;transform:translateX(-100%);transition:transform .2s;height:calc(100vh - 54px)}
+  nav.open{transform:none}
+  .menu-toggle{display:inline-block}
+  main{padding:16px}
+  .key{font-size:.6rem;height:34px}
+}
+@media print{
+  header .row,nav,.res button,.no-print{display:none!important}
+  body,html{background:#fff;color:#000}
+  section{display:none!important}
+  #s-report{display:block!important}
+  .card{border-color:#ccc;background:#fff}
+  .stat{background:#f3f3f3}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <button class="btn menu-toggle" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
+  <h1>💻 Used Laptop Checker</h1>
+  <div class="progress"><div class="bar" id="topBar"></div><small id="topTxt">0 checked</small></div>
+  <div class="row">
+    <button class="btn" onclick="go('report')">Report</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav id="nav"></nav>
+<main>
+
+<!-- ================= START ================= -->
+<section id="s-start" data-title="Start here" data-group="Start">
+  <h2>Check a second-hand laptop</h2>
+  <p class="lead">Run this page <b>on the laptop you're buying</b>. Go through every tab, mark each item Pass / Fail / Skip, then open the Report at the end. Progress is saved in this browser.</p>
+
+  <div class="card">
+    <h3 style="margin-top:0">Laptop being checked</h3>
+    <div class="grid2">
+      <label class="f">Brand & model (as advertised)<input class="field meta" data-k="model" placeholder="e.g. ASUS TUF A15 FA507NVR"></label>
+      <label class="f">Advertised specs<input class="field meta" data-k="specs" placeholder="e.g. R7 7435HS / RTX 4060 / 16GB / 512GB / 144Hz"></label>
+      <label class="f">Asking price<input class="field meta" data-k="price" placeholder="e.g. ₱55,000"></label>
+      <label class="f">Seller / place / date<input class="field meta" data-k="seller" placeholder="e.g. Juan, SM mall, 30 Nov"></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Before you start</h3>
+    <ul>
+      <li><b>Plug in the charger.</b> Many laptops cap the refresh rate and GPU speed when on battery.</li>
+      <li>Use <b>Chrome or Edge</b>. They support the most tests here, including the battery readout and GPU name.</li>
+      <li>Bring: a USB flash drive, earphones, your phone (hotspot and Bluetooth test), and an HDMI cable if you can.</li>
+      <li>Set aside <b>30–45 minutes</b>. A seller who rushes you is a red flag.</li>
+      <li>Never send a deposit before seeing the unit. Meet in a public, well-lit place and pay only after testing.</li>
+    </ul>
+    <button class="btn primary" onclick="go('info')">Start testing →</button>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Progress by section</h3>
+    <div id="startSummary"></div>
+  </div>
+</section>
+
+<!-- ================= SYSTEM INFO ================= -->
+<section id="s-info" data-title="System info" data-group="Automatic tests">
+  <h2>System info</h2>
+  <p class="lead">What the browser can read about this machine. Browsers hide some details, so confirm the exact CPU, RAM and storage in the "Specs & health" tab.</p>
+  <div class="card"><table class="kv" id="infoTable"></table></div>
+  <div class="card">
+    <h3 style="margin-top:0">Battery (live)</h3>
+    <table class="kv" id="batTable"><tr><td>Status</td><td>Reading…</td></tr></table>
+    <p class="muted" style="font-size:.85rem">This only shows charge level, not battery health. For health, see "Battery" under Manual checks.</p>
+  </div>
+  <div class="card">
+    <div class="check" data-test="info-match" data-label="GPU, screen resolution and core count match what the seller advertised"></div>
+    <div class="check" data-test="info-charging" data-label="Laptop shows 'charging' when the charger is plugged in"></div>
+  </div>
+</section>
+
+<!-- ================= DISPLAY ================= -->
+<section id="s-display" data-title="Screen test" data-group="Automatic tests">
+  <h2>Screen test</h2>
+  <p class="lead">Full-screen solid colors and patterns. Raise brightness to max. <b>Click / Space / →</b> next, <b>←</b> back, <b>Esc</b> exit.</p>
+  <div class="card">
+    <div class="row">
+      <button class="btn primary" onclick="startScreen('all')">▶ Run full screen test</button>
+      <button class="btn" onclick="startScreen('black')">Black only (backlight bleed)</button>
+      <button class="btn" onclick="startScreen('flash')">Stuck pixel flasher</button>
+    </div>
+    <div class="tip">Look closely, about 30 cm away, and scan the whole screen slowly. On <b>black</b>, look for lit dots and light leaking from the edges (bleed). Do this in a dark room if you can. On <b>white/red/green/blue</b>, look for black dots (dead pixels), colored dots (stuck pixels), lines, yellow tint or dark patches.</div>
+  </div>
+  <div class="card">
+    <div class="check" data-test="disp-dead" data-label="No dead or stuck pixels" data-how="Dead = black dot on white. Stuck = always one color. 1 stuck pixel can sometimes be fixed with the flasher; dead ones can't."></div>
+    <div class="check" data-test="disp-bleed" data-label="Backlight bleed / glow is acceptable" data-how="Slight glow at the corners is normal for IPS screens. Bright patches you can see in normal use are not."></div>
+    <div class="check" data-test="disp-uniform" data-label="Colors even: no lines, blotches, pressure marks or tint"></div>
+    <div class="check" data-test="disp-gradient" data-label="Gradients look smooth (no heavy banding or flicker)"></div>
+    <div class="check" data-test="disp-bright" data-label="Brightness goes from very dim to bright; no flicker" data-how="Use the brightness keys. Point your phone camera at the screen at low brightness: strong dark bands = PWM flicker (can cause eye strain)."></div>
+    <div class="check" data-test="disp-flex" data-label="No flicker, lines or blackout when you move the lid back and forth" data-how="Run the white or gray screen, then slowly open and close the lid between about 60° and fully open. Flicker or lines that appear only at some angles mean a damaged display cable, which usually gets worse."></div>
+    <div class="check" data-test="disp-angles" data-label="Viewing angles and text sharpness are fine" data-how="Look at this page from the sides, top and bottom. Colors may shift a little, but text should stay readable and sharp. Blurry text at the recommended resolution can mean a replaced panel."></div>
+  </div>
+</section>
+
+<!-- ================= REFRESH RATE ================= -->
+<section id="s-refresh" data-title="Refresh rate (Hz)" data-group="Automatic tests">
+  <h2>Refresh rate (Hz)</h2>
+  <p class="lead">Checks whether the screen really runs at the advertised Hz (60 / 120 / 144 / 165 / 240…).</p>
+  <div class="card">
+    <div class="row"><button class="btn primary" id="hzBtn" onclick="measureHz()">Measure refresh rate</button><span class="muted" id="hzStatus"></span></div>
+    <div class="big" id="hzVal" style="margin-top:10px">— Hz</div>
+    <div class="muted" id="hzDetail"></div>
+    <div class="note">Showing 60 Hz on a "144 Hz" laptop? <b>Plug in the charger</b>, then check the setting: <br>
+      <b>Windows:</b> Settings → System → Display → Advanced display → Choose a refresh rate.<br>
+      <b>Mac:</b> System Settings → Displays → Refresh rate (ProMotion models).<br>
+      If the higher option isn't in the list at all, the panel may have been replaced with a cheaper one.</div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Motion test</h3>
+    <p class="muted">The box should move smoothly with no stutter. On a high-Hz screen it should look much sharper than on a 60 Hz phone or monitor.</p>
+    <canvas id="motion"></canvas>
+    <div class="row" style="margin-top:8px"><button class="btn" id="motionBtn" onclick="toggleMotion()">Start motion</button></div>
+  </div>
+  <div class="card">
+    <div class="check" data-test="hz-match" data-label="Measured Hz matches the advertised refresh rate"></div>
+    <div class="check" data-test="hz-motion" data-label="Motion is smooth with no stutter or heavy ghosting"></div>
+  </div>
+</section>
+
+<!-- ================= KEYBOARD ================= -->
+<section id="s-keyboard" data-title="Keyboard" data-group="Automatic tests">
+  <h2>Keyboard</h2>
+  <p class="lead">Press every key. Each key turns green once it registers. Keep this tab open while typing.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div><b id="kbCount">0</b> <span class="muted">of <span id="kbTotal">0</span> keys tested · last: <code id="kbLast">—</code></span></div>
+      <button class="btn" onclick="resetKb()">Reset</button>
+    </div>
+    <div id="kb"></div>
+    <div class="grid2" style="margin-top:10px">
+      <div class="stat"><span class="muted">Held right now</span><b id="kbHeld" style="font-size:1rem;min-height:1.6rem">—</b></div>
+      <div class="stat"><span class="muted">Most keys held at once</span><b id="kbMax">0</b></div>
+      <div class="stat"><span class="muted">Chatter (double-fires)</span><b id="kbChatter">0</b><span class="muted" id="kbChatterKeys" style="font-size:.8rem"></span></div>
+    </div>
+    <div style="margin-top:10px"><span class="muted" style="font-size:.85rem">Other keys detected (numpad, media, etc.):</span><div id="extraKeys" class="kbrow" style="flex-wrap:wrap"></div></div>
+    <div class="tip">The <b>Fn</b> key and some shortcut keys (brightness, Wi-Fi, airplane) are handled by the laptop and never reach the browser, so test them by watching whether they work. Hold each key down too: it shouldn't stick or repeat on its own. On a Mac, ⌘ shows as "Win/⌘". Typing a paragraph in Notepad / TextEdit is also a good quick check for double-typing.<br><b>Rollover:</b> hold several keys together (e.g. W + A + Shift + Space, or A S D F J K L). Most laptops manage at least 3–4 at once; gaming laptops often 6 or more. <b>Chatter</b> counts a key that fired twice within 35 ms, which is a worn or dirty switch, not your finger.</div>
+  </div>
+  <div class="card">
+    <div class="check" data-test="kb-all" data-label="Every key registers once (no dead, sticky or double-typing keys)"></div>
+    <div class="check" data-test="kb-rollover" data-label="Several keys held together all register (no ghosting); chatter count stays 0"></div>
+    <div class="check" data-test="kb-fn" data-label="Fn shortcuts work (volume, brightness, mute, keyboard light)"></div>
+    <div class="check" data-test="kb-backlight" data-label="Keyboard backlight works evenly (if it has one)"></div>
+  </div>
+</section>
+
+<!-- ================= TOUCHPAD ================= -->
+<section id="s-input" data-title="Touchpad & mouse" data-group="Automatic tests">
+  <h2>Touchpad & clicks</h2>
+  <p class="lead">Draw slow circles and lines across the whole box. The line should be smooth, with no jumps or gaps. Then try every click and scroll.</p>
+  <div class="card">
+    <canvas id="pad"></canvas>
+    <div style="margin-top:10px" id="padPills">
+      <span class="pill" data-p="left">Left click</span><span class="pill" data-p="right">Right click</span><span class="pill" data-p="middle">Middle click</span><span class="pill" data-p="dbl">Double-click</span><span class="pill" data-p="up">Scroll up</span><span class="pill" data-p="down">Scroll down</span><span class="pill" data-p="side">Side scroll</span><span class="pill" data-p="drag">Click-and-drag</span><span class="pill" data-p="zoom">Pinch zoom</span><span class="pill" data-p="multi">Multi-touch (touchscreen): <b id="padTouches">0</b></span>
+    </div>
+    <div class="row" style="margin-top:8px"><button class="btn" onclick="clearPad()">Clear</button></div>
+    <div class="tip">Press the <b>physical</b> touchpad buttons in all corners. They should click crisply. A touchpad that is raised, tight or hard to click can mean a <b>swollen battery</b> underneath. That's a serious red flag.</div>
+  </div>
+  <div class="card">
+    <div class="check" data-test="tp-track" data-label="Cursor tracks smoothly over the whole touchpad (no jumping)"></div>
+    <div class="check" data-test="tp-click" data-label="Left, right and tap clicks all work; physical click feels normal"></div>
+    <div class="check" data-test="tp-gesture" data-label="Two-finger scroll and gestures work"></div>
+    <div class="check" data-test="touchscreen" data-label="Touchscreen / pen works across the whole screen (if it has one)"></div>
+  </div>
+</section>
+
+<!-- ================= AUDIO ================= -->
+<section id="s-audio" data-title="Speakers & mic" data-group="Automatic tests">
+  <h2>Speakers & microphone</h2>
+  <p class="lead">Set volume to about 70%. Listen for missing channels, crackling, buzzing or rattling.</p>
+  <div class="card">
+    <h3 style="margin-top:0">Speakers</h3>
+    <div class="row">
+      <button class="btn" onclick="tone(-1)">◀ Left speaker</button>
+      <button class="btn" onclick="tone(1)">Right speaker ▶</button>
+      <button class="btn" onclick="tone(0)">Both</button>
+      <button class="btn" onclick="sweep()">Bass → treble sweep (rattle test)</button>
+      <button class="btn" onclick="stopAudio()">■ Stop</button>
+    </div>
+    <p class="muted" style="font-size:.85rem">The sweep goes from deep bass to high pitch over 10 seconds. Listen for buzzing or rattles at max volume.</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Microphone</h3>
+    <div class="row"><button class="btn" id="micBtn" onclick="toggleMic()">Start mic</button><button class="btn" id="recBtn" onclick="recordMic()" disabled>Record 5 s & play back</button></div>
+    <div class="meter" style="margin-top:10px"><span id="micMeter"></span></div>
+    <div class="muted" id="micStatus" style="font-size:.85rem;margin-top:6px">Speak or clap. The bar should jump.</div>
+    <audio id="micPlay" controls style="width:100%;margin-top:8px;display:none"></audio>
+  </div>
+  <div class="card">
+    <div class="check" data-test="spk-lr" data-label="Left and right speakers both work"></div>
+    <div class="check" data-test="spk-rattle" data-label="No crackle, buzz or rattle at high volume"></div>
+    <div class="check" data-test="mic" data-label="Microphone records clearly"></div>
+    <div class="check" data-test="jack" data-label="Headphone jack works (sound + earphone mic)" data-how="Plug in earphones, replay the tests above. Wiggle the plug gently: sound shouldn't cut out."></div>
+  </div>
+</section>
+
+<!-- ================= CAMERA ================= -->
+<section id="s-camera" data-title="Webcam" data-group="Automatic tests">
+  <h2>Webcam</h2>
+  <p class="lead">Allow camera access when the browser asks.</p>
+  <div class="card">
+    <div class="row"><button class="btn primary" id="camBtn" onclick="toggleCam()">Start camera</button><span class="muted" id="camInfo"></span></div>
+    <video id="cam" autoplay playsinline muted style="margin-top:10px;display:none"></video>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Detected cameras, mics & speakers</h3>
+    <div class="row"><button class="btn" onclick="listDevices()">List devices</button></div>
+    <div id="devList" class="muted" style="margin-top:8px;font-size:.9rem">Lists every audio/video device the system reports. A Windows Hello laptop usually shows an extra IR camera.</div>
+  </div>
+  <div class="card">
+    <div class="check" data-test="cam" data-label="Webcam shows a clear picture; camera light turns on"></div>
+    <div class="check" data-test="cam-shutter" data-label="Privacy shutter / camera kill switch works (if it has one)"></div>
+    <div class="check" data-test="biometric" data-label="Fingerprint / face unlock works (if it has one)" data-how="Windows: Settings → Accounts → Sign-in options. Mac: System Settings → Touch ID & Password."></div>
+  </div>
+</section>
+
+<!-- ================= STRESS ================= -->
+<section id="s-stress" data-title="CPU & GPU stress" data-group="Automatic tests">
+  <h2>CPU & GPU stress test</h2>
+  <p class="lead">Loads the processor and graphics so you can hear the fans, feel the heat and catch crashes. Run each for at least 5 minutes, with the charger plugged in.</p>
+  <div class="note">⚠ It's normal for the laptop to get hot and loud. It's <b>not</b> normal for it to shut off, freeze, show colored artifacts, or for the fans to grind or rattle. For exact temperatures, run <b>HWiNFO</b> (Windows) alongside. CPU under ~95°C and GPU under ~87°C is generally OK.</div>
+
+  <div class="card">
+    <h3 style="margin-top:0">CPU stress</h3>
+    <div class="row">
+      <select class="field" id="cpuDur" style="width:auto"><option value="60">1 min</option><option value="180">3 min</option><option value="300" selected>5 min</option><option value="600">10 min</option></select>
+      <button class="btn primary" id="cpuBtn" onclick="toggleCpu()">Start CPU stress</button>
+      <span class="muted" id="cpuStatus"></span>
+    </div>
+    <div class="grid2" style="margin-top:10px">
+      <div class="stat"><span class="muted">Score now</span><b id="cpuNow">—</b></div>
+      <div class="stat"><span class="muted">First 30 s avg</span><b id="cpuFirst">—</b></div>
+      <div class="stat"><span class="muted">Last 30 s avg</span><b id="cpuLast">—</b></div>
+      <div class="stat"><span class="muted">Drop</span><b id="cpuDrop">—</b></div>
+    </div>
+    <canvas class="spark" id="cpuSpark" style="margin-top:10px"></canvas>
+    <p class="muted" style="font-size:.85rem">A score drop of over ~25% means heavy thermal throttling. That usually points to dried thermal paste or dusty fans. It can be fixed, but use it to negotiate the price down.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">GPU stress</h3>
+    <div class="row">
+      <select class="field" id="gpuLoad" style="width:auto"><option value="200">Light</option><option value="600" selected>Medium</option><option value="1200">Heavy</option><option value="2000">Extreme</option></select>
+      <button class="btn primary" id="gpuBtn" onclick="toggleGpu()">Start GPU stress</button>
+      <button class="btn" onclick="gpuFull()">Fullscreen</button>
+      <span class="muted" id="gpuStatus"></span>
+    </div>
+    <canvas id="gpuCanvas" style="margin-top:10px"></canvas>
+    <div class="tip">On gaming laptops, make sure the browser uses the dedicated GPU. In Windows go to Settings → System → Display → Graphics, add your browser and pick "High performance". The best real test is still a demanding game or <b>3DMark / FurMark</b> for 15 minutes.</div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">CPU + GPU together (worst case)</h3>
+    <p class="muted">Runs both tests at once, like a demanding game. This is when weak chargers, bad batteries and poor cooling show up.</p>
+    <div class="row"><button class="btn primary" onclick="comboStress()">Start both</button><button class="btn" onclick="stopAllStress()">Stop both</button></div>
+  </div>
+
+  <div class="card">
+    <div class="check" data-test="cpu-stress" data-label="Stays stable under CPU load (no crash, freeze or big throttling)"></div>
+    <div class="check" data-test="gpu-stress" data-label="Stays stable under GPU load (no artifacts, crash or black screen)"></div>
+    <div class="check" data-test="combo-stress" data-label="Stays stable with CPU + GPU loaded together for 5+ minutes"></div>
+    <div class="check" data-test="fans" data-label="Fans spin up, sound smooth (no grinding/rattling); air comes out the vents"></div>
+  </div>
+</section>
+
+<!-- ================= MEMORY & STORAGE ================= -->
+<section id="s-memory" data-title="RAM & drive test" data-group="Automatic tests">
+  <h2>RAM & drive test</h2>
+  <p class="lead">Quick in-browser checks for memory errors and a very slow or failing drive. They can't replace a full diagnostic, but they catch obvious problems in a minute.</p>
+  <div class="card">
+    <h3 style="margin-top:0">Memory (RAM) test</h3>
+    <div class="row">
+      <select class="field" id="ramSize" style="width:auto"><option value="512">512 MB</option><option value="1024" selected>1 GB</option><option value="2048">2 GB</option><option value="3072">3 GB</option></select>
+      <button class="btn primary" id="ramBtn" onclick="runRam()">Run memory test</button>
+      <span class="muted" id="ramStatus"></span>
+    </div>
+    <div class="meter" style="margin-top:10px"><span id="ramBar" style="background:var(--accent)"></span></div>
+    <div id="ramResult" style="margin-top:8px"></div>
+    <p class="muted" style="font-size:.85rem">Fills memory with patterns, then reads every value back twice (normal and inverted). Any mismatch means faulty RAM. Browsers cap how much one tab can use, so if the larger sizes fail to allocate that's normal. For a full test run <code class="cmd">mdsched.exe</code> (Windows Memory Diagnostic) or MemTest86.</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Drive write / read test</h3>
+    <div class="row">
+      <select class="field" id="diskSize" style="width:auto"><option value="256">256 MB</option><option value="512" selected>512 MB</option><option value="1024">1 GB</option><option value="2048">2 GB</option></select>
+      <button class="btn primary" id="diskBtn" onclick="runDisk()">Run drive test</button>
+      <span class="muted" id="diskStatus"></span>
+    </div>
+    <div class="meter" style="margin-top:10px"><span id="diskBar" style="background:var(--accent)"></span></div>
+    <div id="diskResult" style="margin-top:8px"></div>
+    <p class="muted" style="font-size:.85rem">Writes a temporary file in the browser's private storage, reads it back to check for corruption, then deletes it. Browser overhead makes speeds lower than the real drive, and reads may be served from cache, so treat the numbers as rough. Rule of thumb: write under ~80 MB/s suggests a hard drive or a struggling SSD. For real numbers use <b>CrystalDiskMark</b> (Windows) or Blackmagic Disk Speed Test (Mac).</p>
+  </div>
+  <div class="card">
+    <div class="check" data-test="ram-test" data-label="Memory test finds 0 errors"></div>
+    <div class="check" data-test="disk-test" data-label="Drive test finds 0 errors and write speed looks like an SSD"></div>
+  </div>
+</section>
+
+<!-- ================= BATTERY & POWER ================= -->
+<section id="s-power" data-title="Battery drain & sleep" data-group="Automatic tests">
+  <h2>Battery drain & sleep test</h2>
+  <p class="lead">Measures how fast the battery really drains and checks that the laptop sleeps and wakes properly.</p>
+  <div class="card">
+    <h3 style="margin-top:0">Battery drain test</h3>
+    <ol class="muted" style="margin-top:0">
+      <li>Unplug the charger. Set brightness to about 50%.</li>
+      <li>Click Start, then leave the laptop doing light work (a YouTube video in another tab is a good, repeatable load).</li>
+      <li>Wait at least 10–15 minutes. Longer gives a better estimate.</li>
+    </ol>
+    <div class="row"><button class="btn primary" id="drainBtn" onclick="toggleDrain()">Start drain test</button><span class="muted" id="drainStatus"></span></div>
+    <div class="grid2" style="margin-top:10px">
+      <div class="stat"><span class="muted">Start → now</span><b id="drLevel">—</b></div>
+      <div class="stat"><span class="muted">Elapsed</span><b id="drTime">—</b></div>
+      <div class="stat"><span class="muted">Drain rate</span><b id="drRate">—</b></div>
+      <div class="stat"><span class="muted">Est. full runtime</span><b id="drEst">—</b></div>
+    </div>
+    <canvas class="spark" id="drSpark" style="margin-top:10px"></canvas>
+    <p class="muted" style="font-size:.85rem">Rough guide for light use: thin/office laptops 5–10 h when healthy, gaming laptops 2–5 h. Much lower than that, or sudden jumps (e.g. 30% → 8%), means a worn battery.</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Sleep & wake detector</h3>
+    <p class="muted" style="margin-top:0">Keep this tab open, close the lid for about 20 seconds, then open it again. The log below should show the pause. If the laptop rebooted, the page reloads and the log is empty. If it never went to sleep, no pause shows.</p>
+    <div class="row"><button class="btn" id="sleepBtn" onclick="toggleSleep()">Start detector</button><span class="muted" id="sleepStatus"></span></div>
+    <div class="log" id="sleepLog" style="margin-top:8px">No pauses yet.</div>
+  </div>
+  <div class="card">
+    <div class="check" data-test="pw-drain" data-label="Battery drain rate is reasonable for this type of laptop"></div>
+    <div class="check" data-test="pw-sleep" data-label="Sleeps when the lid closes and wakes properly when opened"></div>
+    <div class="check" data-test="pw-restart" data-label="Restarts and shuts down normally and boots in reasonable time" data-how="Do a full Restart and a Shut down → power on. It should boot to the login screen in about a minute or less on an SSD. Watch for error messages, repeated &quot;Preparing automatic repair&quot;, or fans spinning with a black screen."></div>
+  </div>
+</section>
+
+<!-- ================= MANUAL (generated) ================= -->
+<div id="manualSections"></div>
+
+<!-- ================= REPORT ================= -->
+<section id="s-report" data-title="Report" data-group="Finish">
+  <h2>Report</h2>
+  <p class="lead" id="repMeta"></p>
+  <div id="repVerdict"></div>
+  <div class="card"><div class="summary-grid" id="repStats"></div></div>
+  <div class="card" id="repFails"></div>
+  <div class="card" id="repAll"></div>
+  <div class="row no-print">
+    <button class="btn primary" onclick="window.print()">Print / Save PDF</button>
+    <button class="btn" onclick="copyReport()">Copy as text</button>
+    <button class="btn danger" onclick="resetAll()">Reset everything</button>
+  </div>
+</section>
+
+</main>
+</div>
+
+<div id="overlay"><div class="hint" id="ovHint"></div></div>
+
+<script>
+/* ============ MANUAL CHECK DATA ============ */
+const MANUAL = [
+ {id:'physical', title:'Body & physical', lead:'Inspect the laptop in good light, with it switched off first.', items:[
+  ['phy-body','No cracks, dents or bent corners on lid, base and palm rest'],
+  ['phy-screws','All bottom screws present; no stripped or scratched screw heads','Scratched screws mean it has been opened. That isn\'t always bad (RAM/SSD upgrades), but ask why.'],
+  ['phy-hinge','Hinges firm: screen stays at any angle, no creaking, no gap or crack near the hinges','Open and close it several times. Hinge damage is common and expensive.'],
+  ['phy-flat','Sits flat on a table; no bulging base or lifted touchpad','Bulging = swollen battery. Don\'t buy, it\'s a fire risk.'],
+  ['phy-liquid','No signs of liquid damage: sticky keys, stains, corrosion in ports, odd smell'],
+  ['phy-screen','Screen has no scratches/marks from the keyboard, and the bezel isn\'t lifting'],
+  ['phy-wear','Wear (shiny keys, worn palm rest) matches the "barely used" story'],
+  ['phy-flex','Lid and keyboard deck feel solid; pressing the back of the lid doesn\'t cause ripples on the screen','Gently press the middle of the keyboard and the back of the lid. A little flex is normal; cracking sounds, a sagging deck or color ripples on the screen are not.'],
+  ['phy-vents','Vents not clogged with dust; rubber feet present'],
+  ['phy-charger','Original charger with the right wattage; cable and plug not damaged or taped','The wattage is printed on the brick. Gaming laptops need their full-power charger (often 180–330 W).'],
+ ]},
+ {id:'specs', title:'Specs & health', lead:'Confirm the hardware is what was advertised and in good shape.', items:[
+  ['sp-cpu','CPU model matches the ad','Windows: Task Manager (Ctrl+Shift+Esc) → Performance → CPU. Or run <code class="cmd">msinfo32</code>.<br>Mac: Apple menu → About This Mac.'],
+  ['sp-ram','RAM amount matches the ad (check slots used and speed)','Windows: Task Manager → Performance → Memory. It shows total, speed and "Slots used: 2 of 2". Two sticks (dual channel) is better for gaming.'],
+  ['sp-gpu','Dedicated GPU is detected with the right model and VRAM','Windows: Device Manager → Display adapters, or run <code class="cmd">dxdiag</code> → Display/Render tabs. There should be no yellow ⚠ marks anywhere in Device Manager.'],
+  ['sp-storage','Storage capacity matches the ad','Windows: File Explorer → This PC, or Settings → System → Storage. Mac: About This Mac → More Info → Storage.'],
+  ['sp-ssd','SSD health is good','Windows: install <b>CrystalDiskInfo</b>. Health should be "Good" (ideally 95%+). Also check "Total Host Writes" and "Power On Hours" against the claimed usage.<br>Without installing anything (PowerShell as admin): <code class="cmd">Get-PhysicalDisk | Get-StorageReliabilityCounter | Format-List Wear,Temperature,ReadErrorsTotal,WriteErrorsTotal,PowerOnHours</code> Wear is % used (0 = new); error counts should be 0. Check the drive type is SSD: <code class="cmd">Get-PhysicalDisk | Format-Table FriendlyName,MediaType,Size,HealthStatus</code><br>Mac: System Information → NVMExpress → SMART status: Verified.<br>Linux: <code class="cmd">sudo smartctl -a /dev/nvme0</code>'],
+  ['sp-temps','Temperatures normal at idle (under ~60°C) and under load','Windows: <b>HWiNFO64</b> → Sensors only. Run it during the stress test.'],
+  ['sp-drivers','No yellow warning icons in Device Manager; Windows Update works'],
+  ['sp-diag','Brand\'s built-in hardware diagnostics pass','Most brands ship one that tests RAM, drive, battery, fans and screen:<br><b>Dell:</b> tap F12 at boot → Diagnostics (ePSA). <b>HP:</b> tap Esc at boot → F2 System Diagnostics. <b>Lenovo:</b> Lenovo Vantage → Device → Hardware scan. <b>ASUS:</b> MyASUS → Customer Support → System Diagnosis. <b>Acer / MSI:</b> use the brand\'s app or the in-browser tests here.<br><b>Mac (Apple silicon):</b> shut down, hold the power button until "Loading startup options", then press ⌘+D. <b>Mac (Intel):</b> hold D while powering on.'],
+  ['sp-crashes','No history of crashes, blue screens or sudden shutdowns','Windows: run <code class="cmd">perfmon /rel</code> to open Reliability Monitor. A few red ✗ marks are normal; red marks every few days, especially "Windows was not properly shut down" or "hardware error", are not.<br>List power-loss and blue-screen events (PowerShell): <code class="cmd">Get-WinEvent -FilterHashtable @{LogName=\'System\';Id=41,1001} -MaxEvents 20 | Format-Table TimeCreated,Id,ProviderName -AutoSize</code> Lots of recent entries = unstable hardware or a dying battery.'],
+  ['sp-bios','Can enter BIOS/UEFI with no password prompt','Restart and tap F2 / Del / F10 / F1 / Esc (depends on brand). A BIOS password you can\'t remove can lock you out later.'],
+ ]},
+ {id:'battery', title:'Battery', lead:'Battery health is the #1 hidden cost on used laptops.', items:[
+  ['bat-health','Battery health is good: full charge capacity above ~80% of design capacity','<b>Windows:</b> open Command Prompt and run<br><code class="cmd">powercfg /batteryreport /output "%USERPROFILE%\\battery.html"</code><br>Open battery.html from your user folder. Compare <b>FULL CHARGE CAPACITY</b> to <b>DESIGN CAPACITY</b> and check the <b>CYCLE COUNT</b>.<br><b>Mac:</b> System Settings → Battery → Battery Health (ⓘ). For cycle count: hold Option → Apple menu → System Information → Power.<br><b>Linux:</b> <code class="cmd">upower -i $(upower -e | grep BAT)</code>'],
+  ['bat-cycles','Cycle count is reasonable for the laptop\'s age','Under ~300 cycles is light use. Most batteries are rated for 500–1000.'],
+  ['bat-unplug','Runs on battery without shutting down or sudden % drops','Use the <b>Battery drain & sleep</b> tab, or unplug for 10 minutes while browsing or playing a video. The % should fall slowly and steadily. A drop from 40% to 5% or a sudden shutdown means a weak battery.'],
+  ['bat-charge','Charges normally: LED lights, % goes up, no "plugged in, not charging"'],
+  ['bat-usbc','USB-C charging works (only if the laptop supports it)'],
+ ]},
+ {id:'ports', title:'Ports & wireless', lead:'Test every port. Bring a flash drive, earphones and your phone.', items:[
+  ['pt-usba','Every USB-A port reads a flash drive or mouse','Wiggle the plug gently: it shouldn\'t disconnect.'],
+  ['pt-usbc','USB-C / Thunderbolt ports work (data, and display/charging if supported)'],
+  ['pt-hdmi','HDMI / DisplayPort output works on an external screen','Windows: Win+P to switch modes.'],
+  ['pt-lan','Ethernet port works (if it has one)'],
+  ['pt-sd','SD card reader works (if it has one)'],
+  ['pt-wifi','Wi-Fi connects and is stable','Connect to your phone hotspot and run fast.com. Move a few meters away: the signal shouldn\'t drop off.'],
+  ['pt-bt','Bluetooth pairs with your phone or earbuds'],
+  ['pt-dcjack','Charging port is firm; charging doesn\'t cut out when the plug is moved'],
+ ]},
+ {id:'software', title:'Software & locks', lead:'Make sure the laptop is really yours after you pay: not locked, stolen or company-managed.', items:[
+  ['sw-activation','Windows is activated','Settings → System → Activation should say "Active", or run <code class="cmd">slmgr /xpr</code>. A "digital license" is tied to the hardware and stays with the laptop.'],
+  ['sw-office','Office license is real (if included)','Open Word → File → Account. It should say "Product Activated" and show which account owns it. If it\'s on the seller\'s account, it leaves with them.'],
+  ['sw-managed','Not managed by a company or school','Windows: Settings → Accounts → Access work or school should be empty. Mac: run <code class="cmd">profiles status -type enrollment</code> and it should say "No". A managed laptop can be remotely locked or wiped.'],
+  ['sw-account','Seller will sign out / remove their account; ideally do a factory reset in front of you','Windows: Settings → System → Recovery → Reset this PC. Mac: System Settings → General → Transfer or Reset → Erase All Content and Settings.'],
+  ['sw-mac-lock','Mac only: Activation Lock is OFF and seller signed out of Apple ID / Find My','Hold Option → Apple menu → System Information → Hardware: "Activation Lock Status: Disabled". If it\'s enabled, <b>do not buy</b>.'],
+  ['sw-bitlocker','No BitLocker / FileVault recovery-key prompt at startup'],
+  ['sw-install','Windows edition and install date make sense','Run in Command Prompt: <code class="cmd">systeminfo | findstr /B /C:"OS Name" /C:"Original Install Date"</code><br>The edition (Home / Pro) should match what you\'re paying for. A fresh install yesterday on a "barely used" laptop is fine if you asked for a reset, but it also wipes crash history, so check Reliability Monitor before the reset if you can.'],
+  ['sw-tpm','TPM 2.0 and Secure Boot are on (needed for Windows 11)','Run <code class="cmd">tpm.msc</code>: "Specification Version" should be 2.0. Run <code class="cmd">msinfo32</code>: "Secure Boot State" should be On.'],
+  ['sw-junk','No suspicious software, cracked tools or "activators" installed'],
+ ]},
+ {id:'warranty', title:'Warranty & papers', lead:'Check the serial number, warranty and proof of purchase.', items:[
+  ['wr-serial','Serial number matches everywhere: bottom sticker, BIOS/system, box and receipt','Get it from the system:<br>Windows (PowerShell): <code class="cmd">Get-CimInstance Win32_BIOS | Select-Object SerialNumber</code><br>Windows (cmd, older): <code class="cmd">wmic bios get serialnumber</code><br>Mac: Apple menu → About This Mac.<br>Linux: <code class="cmd">sudo dmidecode -s system-serial-number</code>'],
+  ['wr-online','Warranty status checked online with the manufacturer','Use the brand links below with the serial (or Dell service tag). Check the expiry date matches the seller\'s claim.'],
+  ['wr-receipt','Official receipt / invoice matches model and serial, from a real store, with a date','Ask whether the brand needs the receipt for warranty claims, and get the original or a clear copy.'],
+  ['wr-transfer','Warranty is transferable / the brand doesn\'t require original-owner registration','Some brands want the unit registered or the receipt in the claimant\'s name. Ask the brand\'s service center if unsure.'],
+  ['wr-box','Box serial label matches; accessories as advertised (charger, manuals)'],
+  ['wr-stolen','Seller seems legit: shows ID, story makes sense, price isn\'t "too good to be true"','Missing box, receipt and charger + a very low price + urgency = possible stolen unit.'],
+ ]},
+];
+const WARRANTY_LINKS = [
+ ['ASUS','https://www.asus.com/support/warranty-status-inquiry/'],
+ ['Lenovo','https://pcsupport.lenovo.com/warrantylookup'],
+ ['HP','https://support.hp.com/checkwarranty'],
+ ['Dell (service tag)','https://www.dell.com/support/home/'],
+ ['Acer','https://www.acer.com/support'],
+ ['MSI','https://www.msi.com/support'],
+ ['Apple','https://checkcoverage.apple.com/'],
+ ['Microsoft Surface','https://support.microsoft.com/devices'],
+ ['Samsung','https://www.samsung.com/support/'],
+ ['Gigabyte / Aorus','https://www.gigabyte.com/Support'],
+ ['Huawei','https://consumer.huawei.com/en/support/warranty-query/'],
+ ['Razer','https://mysupport.razer.com/'],
+];
+
+/* ============ STATE ============ */
+const KEY='usedLaptopChecker.v1';
+let state={res:{},notes:{},meta:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.res)state=Object.assign(state,s);}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+
+/* ============ BUILD MANUAL SECTIONS ============ */
+(function(){
+  let html='';
+  MANUAL.forEach(g=>{
+    html+=`<section id="s-${g.id}" data-title="${esc(g.title)}" data-group="Manual checks"><h2>${esc(g.title)}</h2><p class="lead">${esc(g.lead)}</p><div class="card">`;
+    g.items.forEach(([id,label,how])=>{html+=`<div class="check" data-test="${id}" data-label="${esc(label)}"${how?` data-how="${esc(how)}"`:''}></div>`;});
+    html+='</div>';
+    if(g.id==='warranty'){
+      html+='<div class="card"><h3 style="margin-top:0">Warranty check by brand</h3><div class="grid2">'+
+        WARRANTY_LINKS.map(([n,u])=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join('')+
+        '</div><p class="muted" style="font-size:.85rem;margin-top:10px">Brands move their pages around. If a link doesn\'t work, search "<i>brand</i> warranty check". Never enter the serial on unofficial sites.</p></div>';
+    }
+    html+='</section>';
+  });
+  $('#manualSections').outerHTML=html;
+})();
+
+/* ============ CHECK ITEMS ============ */
+const TESTS=[];
+/* A failure on any of these is usually a reason to walk away */
+const CRIT=new Set(['phy-flat','phy-liquid','sp-bios','sw-managed','sw-mac-lock','sw-bitlocker','wr-serial','wr-stolen','ram-test','cpu-stress','gpu-stress','combo-stress','pw-restart']);
+document.querySelectorAll('.check[data-test]').forEach(el=>{
+  const id=el.dataset.test, sec=el.closest('section');
+  TESTS.push({id,label:el.dataset.label,section:sec.id,title:sec.dataset.title,crit:CRIT.has(id)});
+  el.innerHTML=`<div class="lbl">${esc(el.dataset.label)}${CRIT.has(id)?'<span class="tag-crit" title="Failing this is usually a deal-breaker">deal-breaker</span>':''}</div>${el.dataset.how?`<div class="how">${el.dataset.how}</div>`:''}
+  <div class="res" data-id="${id}"><button data-res="pass">✓ Pass</button><button data-res="fail">✗ Fail</button><button data-res="skip">– N/A</button><input placeholder="Note (optional)" value="${esc(state.notes[id]||'')}"></div>`;
+});
+function paintRes(id){
+  const box=document.querySelector(`.res[data-id="${id}"]`); if(!box)return;
+  box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',state.res[id]===b.dataset.res));
+}
+TESTS.forEach(t=>paintRes(t.id));
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.res button'); if(b){
+    const id=b.parentElement.dataset.id;
+    state.res[id]=state.res[id]===b.dataset.res?undefined:b.dataset.res;
+    if(!state.res[id])delete state.res[id];
+    save();paintRes(id);updateProgress();return;
+  }
+  const c=e.target.closest('code.cmd'); if(c){
+    navigator.clipboard?.writeText(c.textContent).then(()=>{c.classList.add('copied');setTimeout(()=>c.classList.remove('copied'),900);});
+  }
+});
+document.addEventListener('input',e=>{
+  if(e.target.matches('.res input')){state.notes[e.target.parentElement.dataset.id]=e.target.value;save();}
+  if(e.target.matches('.meta')){state.meta[e.target.dataset.k]=e.target.value;save();}
+});
+document.querySelectorAll('.meta').forEach(i=>i.value=state.meta[i.dataset.k]||'');
+
+/* ============ NAV ============ */
+const SECTIONS=[...document.querySelectorAll('main section')];
+function buildNav(){
+  let html='',lastGroup='';
+  SECTIONS.forEach(s=>{
+    const g=s.dataset.group;
+    if(g!==lastGroup){html+=`<div class="navgroup">${esc(g)}</div>`;lastGroup=g;}
+    const ts=TESTS.filter(t=>t.section===s.id), done=ts.filter(t=>state.res[t.id]).length;
+    html+=`<button data-go="${s.id.slice(2)}">${esc(s.dataset.title)}${ts.length?`<span class="cnt">${done}/${ts.length}</span>`:''}</button>`;
+  });
+  $('#nav').innerHTML=html;
+  const cur=(location.hash||'#start').slice(1);
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===cur));
+}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(b){go(b.dataset.go);$('#nav').classList.remove('open');}});
+function go(name){location.hash=name;}
+function showFromHash(){
+  let cur=(location.hash||'#start').slice(1);
+  if(!document.getElementById('s-'+cur))cur='start';
+  SECTIONS.forEach(s=>s.classList.toggle('active',s.id==='s-'+cur));
+  buildNav();
+  if(cur==='report')buildReport();
+  if(cur==='start')buildStartSummary();
+  if(cur==='info')buildInfo();
+  if(cur==='input')sizePad();
+  if(cur!=='refresh'&&motionOn)toggleMotion();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',showFromHash);
+
+function updateProgress(){
+  const n=TESTS.length,c=k=>TESTS.filter(t=>state.res[t.id]===k).length;
+  const p=c('pass'),f=c('fail'),s=c('skip');
+  $('#topBar').innerHTML=`<span style="width:${p/n*100}%;background:var(--pass)"></span><span style="width:${f/n*100}%;background:var(--fail)"></span><span style="width:${s/n*100}%;background:var(--skip)"></span>`;
+  $('#topTxt').textContent=`${p+f+s}/${n} checked${f?` · ${f} failed`:''}`;
+  buildNav();
+}
+function buildStartSummary(){
+  $('#startSummary').innerHTML=SECTIONS.filter(s=>TESTS.some(t=>t.section===s.id)).map(s=>{
+    const ts=TESTS.filter(t=>t.section===s.id),d=ts.filter(t=>state.res[t.id]).length,f=ts.filter(t=>state.res[t.id]==='fail').length;
+    return `<div class="rep-item"><span class="st ${d===ts.length?'pass':'none'}">${d}/${ts.length}</span><a href="#${s.id.slice(2)}">${esc(s.dataset.title)}</a>${f?`<span class="st fail" style="width:auto">${f} failed</span>`:''}</div>`;
+  }).join('');
+}
+
+/* ============ SYSTEM INFO ============ */
+async function buildInfo(){
+  const rows=[];
+  const nav=navigator;
+  let gpu='Unknown';
+  try{const c=document.createElement('canvas');const gl=c.getContext('webgl')||c.getContext('experimental-webgl');
+    const ext=gl&&gl.getExtension('WEBGL_debug_renderer_info');
+    gpu=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):(gl?gl.getParameter(gl.RENDERER):'WebGL unavailable');}catch(e){}
+  let os=nav.platform||'';
+  try{if(nav.userAgentData?.getHighEntropyValues){const h=await nav.userAgentData.getHighEntropyValues(['platform','platformVersion','architecture','model']);
+    let v=h.platformVersion;if(h.platform==='Windows'){v=parseInt(v)>=13?'11':'10';}
+    os=`${h.platform} ${v||''} ${h.architecture?'('+h.architecture+')':''}`;}}catch(e){}
+  rows.push(['Operating system',os||'—']);
+  rows.push(['Browser',nav.userAgent]);
+  rows.push(['CPU threads (logical cores)',nav.hardwareConcurrency||'Hidden by browser']);
+  rows.push(['RAM (browser estimate)',nav.deviceMemory?`≥ ${nav.deviceMemory} GB <span class="muted">(browsers cap this at 8 GB. Check Task Manager for the real amount)</span>`:'Hidden by browser']);
+  rows.push(['Graphics (GPU)',esc(gpu)+(/intel|uhd|iris|radeon\(tm\) graphics|vega|apple/i.test(gpu)?' <span class="muted">If the laptop has a dedicated GPU, this may only be the integrated one. See the GPU tip in the stress tab.</span>':'')]);
+  const sw=screen.width,sh=screen.height,dpr=devicePixelRatio||1;
+  rows.push(['Screen resolution',`${Math.round(sw*dpr)} × ${Math.round(sh*dpr)} px <span class="muted">(${sw}×${sh} at ${Math.round(dpr*100)}% scaling)</span>`]);
+  rows.push(['Color depth',screen.colorDepth+'-bit']);
+  rows.push(['HDR capable',matchMedia('(dynamic-range: high)').matches?'Yes':'No / off']);
+  rows.push(['Wide color (P3)',matchMedia('(color-gamut: p3)').matches?'Yes':'No']);
+  rows.push(['Touchscreen',nav.maxTouchPoints>0?`Yes (${nav.maxTouchPoints} touch points)`:'No']);
+  rows.push(['Online',nav.onLine?'Yes':'No']);
+  rows.push(['Language / timezone',`${nav.language} · ${Intl.DateTimeFormat().resolvedOptions().timeZone}`]);
+  $('#infoTable').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  if(nav.getBattery){
+    try{const b=await nav.getBattery();const paint=()=>{
+      const t=s=>isFinite(s)&&s>0?`${Math.floor(s/3600)}h ${Math.round(s%3600/60)}m`:'—';
+      $('#batTable').innerHTML=`<tr><td>Charge level</td><td>${Math.round(b.level*100)}%</td></tr><tr><td>Charging</td><td>${b.charging?'<b style="color:var(--pass)">Yes, plugged in</b>':'<b style="color:var(--warn)">No, on battery</b>'}</td></tr><tr><td>Time to full</td><td>${t(b.chargingTime)}</td></tr><tr><td>Estimated time left</td><td>${t(b.dischargingTime)}</td></tr>`;};
+      paint();['levelchange','chargingchange','chargingtimechange','dischargingtimechange'].forEach(ev=>b.addEventListener(ev,paint));}catch(e){}
+  }else{$('#batTable').innerHTML='<tr><td>Status</td><td>This browser doesn\'t expose battery info. Use Chrome or Edge, or see the Battery tab.</td></tr>';}
+}
+
+/* ============ SCREEN TEST ============ */
+const SCREENS=[
+ ['#000000','Black: look for lit dots and edge bleed'],['#ffffff','White: look for dark dots, yellow patches, smudges'],
+ ['#ff0000','Red'],['#00ff00','Green'],['#0000ff','Blue'],['#808080','Gray 50%: look for blotches and uneven areas'],
+ ['#202020','Dark gray: clouding and uniformity'],['#ffff00','Yellow'],['#00ffff','Cyan'],['#ff00ff','Magenta'],
+ ['linear-gradient(90deg,#000,#fff)','Gradient: should be smooth, minimal banding'],
+ ['linear-gradient(90deg,#000,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#fff)','Color spectrum'],
+ ['repeating-conic-gradient(#000 0 25%,#fff 0 50%) 0 0/2px 2px','Fine checkerboard: should look even gray, no shimmer'],
+];
+let scrIdx=0,scrMode='all',flashTimer=null;
+const ov=$('#overlay');
+function startScreen(mode){
+  scrMode=mode;scrIdx=0;ov.classList.add('show');
+  (ov.requestFullscreen?ov.requestFullscreen():Promise.resolve()).catch(()=>{});
+  if(mode==='flash'){let i=0;const cols=['#f00','#0f0','#00f','#fff','#000'];paintOv('#000','Stuck pixel flasher: rub the stuck spot gently with a soft cloth while this runs. Esc to stop.');
+    flashTimer=setInterval(()=>{ov.style.background=cols[i++%cols.length];},40);return;}
+  paintScreen();
+}
+function paintOv(bg,hint){ov.style.background=bg;const h=$('#ovHint');h.textContent=hint;h.style.opacity=1;clearTimeout(h._t);h._t=setTimeout(()=>h.style.opacity=0,2500);}
+function paintScreen(){
+  const list=scrMode==='black'?[SCREENS[0]]:SCREENS;
+  if(scrIdx<0)scrIdx=0;if(scrIdx>=list.length){stopScreen();return;}
+  paintOv(list[scrIdx][0],`${scrIdx+1}/${list.length} · ${list[scrIdx][1]} · click / → next, ← back, Esc exit`);
+}
+function stopScreen(){clearInterval(flashTimer);flashTimer=null;ov.classList.remove('show');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}
+ov.addEventListener('click',()=>{if(scrMode==='flash')return stopScreen();scrIdx++;paintScreen();});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&ov.classList.contains('show'))stopScreen();});
+
+/* ============ REFRESH RATE ============ */
+function measureHz(){
+  const btn=$('#hzBtn');btn.disabled=true;$('#hzStatus').textContent='Measuring… keep the mouse still';
+  const d=[];let last=null;const start=performance.now();
+  function f(t){if(last!==null)d.push(t-last);last=t;
+    if(t-start<3000)requestAnimationFrame(f);else{
+      const s=d.slice(10).sort((a,b)=>a-b);const med=s[Math.floor(s.length/2)];
+      const avg=s.slice(Math.floor(s.length*.1),Math.floor(s.length*.9)).reduce((a,b)=>a+b,0)/Math.floor(s.length*.8);
+      const hz=1000/med,hzA=1000/avg;
+      const std=[24,30,48,50,60,75,90,100,120,144,165,170,180,200,240,280,300,360,480,500];
+      const near=std.reduce((a,b)=>Math.abs(b-hz)<Math.abs(a-hz)?b:a);
+      $('#hzVal').textContent=`≈ ${near} Hz`;
+      $('#hzDetail').textContent=`Measured ${hz.toFixed(1)} Hz (median), ${hzA.toFixed(1)} Hz (average) over ${d.length} frames.`;
+      $('#hzStatus').textContent='';btn.disabled=false;}}
+  requestAnimationFrame(f);
+}
+let motionOn=false;
+function toggleMotion(){
+  motionOn=!motionOn;$('#motionBtn').textContent=motionOn?'Stop motion':'Start motion';
+  if(!motionOn)return;
+  const c=$('#motion'),x=c.getContext('2d');c.width=c.clientWidth*devicePixelRatio;c.height=c.clientHeight*devicePixelRatio;
+  let pos=0,lastT=null;
+  function f(t){if(!motionOn)return;const dt=lastT?(t-lastT)/1000:0;lastT=t;
+    pos=(pos+dt*c.width*0.5)%(c.width);
+    x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);
+    x.fillStyle='#222';for(let i=0;i<c.width;i+=40*devicePixelRatio)x.fillRect(i,0,1,c.height);
+    const s=c.height*0.45;x.fillStyle='#4f8cff';x.fillRect(pos,c.height/2-s/2,s,s);
+    x.fillStyle='#fff';x.font=`${14*devicePixelRatio}px system-ui`;x.fillText('TEST',pos+6*devicePixelRatio,c.height/2+5*devicePixelRatio);
+    requestAnimationFrame(f);}
+  requestAnimationFrame(f);
+}
+
+/* ============ KEYBOARD ============ */
+const KB_ROWS=[
+ ['Escape','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12','Delete'],
+ ['Backquote','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal','Backspace'],
+ ['Tab','KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight','Backslash'],
+ ['CapsLock','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote','Enter'],
+ ['ShiftLeft','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash','ShiftRight'],
+ ['ControlLeft','MetaLeft','AltLeft','Space','AltRight','ControlRight','ArrowLeft','ArrowUp','ArrowDown','ArrowRight'],
+];
+const KLBL={Escape:'Esc',Backquote:'`',Minus:'-',Equal:'=',Backspace:'⌫ Back',Tab:'Tab',BracketLeft:'[',BracketRight:']',Backslash:'\\',CapsLock:'Caps',Semicolon:';',Quote:"'",Enter:'Enter',ShiftLeft:'Shift',ShiftRight:'Shift',Comma:',',Period:'.',Slash:'/',ControlLeft:'Ctrl',ControlRight:'Ctrl',MetaLeft:'Win/⌘',AltLeft:'Alt',AltRight:'Alt',Space:'Space',ArrowLeft:'←',ArrowUp:'↑',ArrowDown:'↓',ArrowRight:'→',Delete:'Del'};
+const KW={Backspace:2,Tab:1.5,Backslash:1.5,CapsLock:1.8,Enter:2.2,ShiftLeft:2.3,ShiftRight:2.7,Space:6,ControlLeft:1.3,ControlRight:1.3};
+const kbHit=new Set(),kbExtra=new Set();
+const KB_ALL=KB_ROWS.flat();
+$('#kb').innerHTML=KB_ROWS.map(r=>`<div class="kbrow">${r.map(k=>`<div class="key" id="k-${k}" style="flex-grow:${KW[k]||1}">${esc(KLBL[k]||k.replace(/^Key|^Digit/,''))}</div>`).join('')}</div>`).join('');
+$('#kbTotal').textContent=KB_ALL.length;
+function kbPaint(){$('#kbCount').textContent=[...kbHit].filter(k=>KB_ALL.includes(k)).length;
+  $('#extraKeys').innerHTML=[...kbExtra].map(k=>`<div class="key hit">${esc(k)}</div>`).join('');}
+const kbHeld=new Set(),kbLastUp={},kbChatterSet=new Set();let kbMaxHeld=0,kbChatter=0;
+function kbHeldPaint(){
+  $('#kbHeld').textContent=kbHeld.size?[...kbHeld].map(k=>KLBL[k]||k.replace(/^Key|^Digit/,'')).join(' + '):'—';
+  $('#kbMax').textContent=kbMaxHeld;
+  $('#kbChatter').textContent=kbChatter;$('#kbChatter').style.color=kbChatter?'var(--fail)':'';
+  $('#kbChatterKeys').textContent=kbChatterSet.size?' '+[...kbChatterSet].join(', '):'';
+}
+function resetKb(){kbHit.clear();kbExtra.clear();kbHeld.clear();kbChatterSet.clear();kbMaxHeld=0;kbChatter=0;document.querySelectorAll('#kb .key').forEach(k=>k.classList.remove('hit','down'));kbPaint();kbHeldPaint();}
+window.addEventListener('keydown',e=>{
+  if(ov.classList.contains('show')){
+    if(e.key==='Escape')stopScreen();else if(['ArrowRight',' ','Enter'].includes(e.key)){scrIdx++;paintScreen();}else if(e.key==='ArrowLeft'){scrIdx--;paintScreen();}
+    e.preventDefault();return;
+  }
+  if(!$('#s-keyboard').classList.contains('active'))return;
+  e.preventDefault();
+  const code=e.code||e.key;$('#kbLast').textContent=`${code} (${e.key})`;
+  const el=document.getElementById('k-'+code);
+  if(el){el.classList.add('hit','down');}else if(code)kbExtra.add(code);
+  if(!e.repeat){
+    const now=performance.now();
+    if(kbLastUp[code]&&now-kbLastUp[code]<35){kbChatter++;kbChatterSet.add(KLBL[code]||code.replace(/^Key|^Digit/,''));}
+    kbHeld.add(code);kbMaxHeld=Math.max(kbMaxHeld,kbHeld.size);
+  }
+  kbHit.add(code);kbPaint();kbHeldPaint();
+});
+window.addEventListener('keyup',e=>{const el=document.getElementById('k-'+e.code);if(el)el.classList.remove('down');
+  kbHeld.delete(e.code);kbLastUp[e.code]=performance.now();
+  if($('#s-keyboard').classList.contains('active'))kbHeldPaint();
+  if(e.code==='PrintScreen'&&$('#s-keyboard').classList.contains('active')){kbExtra.add('PrintScreen');kbPaint();}});
+window.addEventListener('blur',()=>{kbHeld.clear();document.querySelectorAll('#kb .key.down').forEach(k=>k.classList.remove('down'));if($('#s-keyboard').classList.contains('active'))kbHeldPaint();});
+
+/* ============ TOUCHPAD ============ */
+const pad=$('#pad');const pctx=pad.getContext('2d');let drawing=false,lastPt=null;
+function sizePad(){const r=pad.getBoundingClientRect();if(!r.width)return;pad.width=r.width*devicePixelRatio;pad.height=r.height*devicePixelRatio;}
+function clearPad(){pctx.clearRect(0,0,pad.width,pad.height);document.querySelectorAll('#padPills .pill').forEach(p=>p.classList.remove('ok'));}
+const okPill=p=>document.querySelector(`#padPills [data-p="${p}"]`)?.classList.add('ok');
+pad.addEventListener('pointermove',e=>{
+  const r=pad.getBoundingClientRect(),x=(e.clientX-r.left)*devicePixelRatio,y=(e.clientY-r.top)*devicePixelRatio;
+  if(lastPt){pctx.strokeStyle=drawing?'#2fb36d':'#4f8cff';pctx.lineWidth=(drawing?3:1.5)*devicePixelRatio;pctx.beginPath();pctx.moveTo(lastPt[0],lastPt[1]);pctx.lineTo(x,y);pctx.stroke();}
+  lastPt=[x,y];if(drawing)okPill('drag');
+});
+pad.addEventListener('pointerleave',()=>lastPt=null);
+const padTouch=new Set();let padMaxTouch=0;
+pad.addEventListener('pointerdown',e=>{drawing=true;
+  if(e.pointerType==='touch'){padTouch.add(e.pointerId);padMaxTouch=Math.max(padMaxTouch,padTouch.size);$('#padTouches').textContent=padMaxTouch;if(padMaxTouch>=2)okPill('multi');}
+  else okPill(['left','middle','right'][e.button]||'left');});
+window.addEventListener('pointerup',e=>{drawing=false;padTouch.delete(e.pointerId);});
+window.addEventListener('pointercancel',e=>padTouch.delete(e.pointerId));
+pad.addEventListener('auxclick',e=>{if(e.button===1)okPill('middle');});
+pad.addEventListener('contextmenu',e=>{e.preventDefault();okPill('right');});
+pad.addEventListener('dblclick',()=>okPill('dbl'));
+pad.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey)okPill('zoom');else{if(e.deltaY<0)okPill('up');if(e.deltaY>0)okPill('down');if(Math.abs(e.deltaX)>0)okPill('side');}},{passive:false});
+window.addEventListener('resize',()=>{if($('#s-input').classList.contains('active'))sizePad();});
+
+/* ============ AUDIO ============ */
+let actx=null,curNodes=[];
+function ac(){if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx;}
+function stopAudio(){curNodes.forEach(n=>{try{n.stop()}catch(e){}});curNodes=[];}
+function tone(pan){stopAudio();const a=ac(),o=a.createOscillator(),g=a.createGain(),p=a.createStereoPanner();
+  o.frequency.value=440;o.type='sine';p.pan.value=pan;g.gain.setValueAtTime(0,a.currentTime);g.gain.linearRampToValueAtTime(.4,a.currentTime+.05);
+  g.gain.setValueAtTime(.4,a.currentTime+1.5);g.gain.linearRampToValueAtTime(0,a.currentTime+1.6);
+  o.connect(g).connect(p).connect(a.destination);o.start();o.stop(a.currentTime+1.7);curNodes=[o];}
+function sweep(){stopAudio();const a=ac(),o=a.createOscillator(),g=a.createGain();o.type='sine';
+  o.frequency.setValueAtTime(30,a.currentTime);o.frequency.exponentialRampToValueAtTime(16000,a.currentTime+10);
+  g.gain.setValueAtTime(.35,a.currentTime);g.gain.setValueAtTime(.35,a.currentTime+9.9);g.gain.linearRampToValueAtTime(0,a.currentTime+10);
+  o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+10);curNodes=[o];}
+let micStream=null,micRAF=null;
+async function toggleMic(){
+  if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;cancelAnimationFrame(micRAF);$('#micBtn').textContent='Start mic';$('#recBtn').disabled=true;$('#micMeter').style.width='0';return;}
+  try{micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});}
+  catch(e){$('#micStatus').textContent='Mic blocked or not found: '+e.message;return;}
+  $('#micBtn').textContent='Stop mic';$('#recBtn').disabled=false;
+  const a=ac(),src=a.createMediaStreamSource(micStream),an=a.createAnalyser();an.fftSize=1024;src.connect(an);
+  const buf=new Float32Array(an.fftSize);
+  (function loop(){an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;const rms=Math.sqrt(s/buf.length);
+    $('#micMeter').style.width=Math.min(100,rms*400)+'%';micRAF=requestAnimationFrame(loop);})();
+  const lbl=micStream.getAudioTracks()[0]?.label;$('#micStatus').textContent='Using: '+(lbl||'default microphone');
+}
+function recordMic(){
+  if(!micStream||!window.MediaRecorder)return;
+  const rec=new MediaRecorder(micStream),chunks=[];rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=()=>{const el=$('#micPlay');el.src=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType}));el.style.display='block';el.play();$('#recBtn').disabled=false;$('#recBtn').textContent='Record 5 s & play back';};
+  rec.start();$('#recBtn').disabled=true;let n=5;$('#recBtn').textContent=`Recording… ${n}`;
+  const iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);rec.stop();}else $('#recBtn').textContent=`Recording… ${n}`;},1000);
+}
+
+/* ============ CAMERA ============ */
+let camStream=null;
+async function toggleCam(){
+  const v=$('#cam');
+  if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;v.style.display='none';$('#camBtn').textContent='Start camera';$('#camInfo').textContent='';return;}
+  try{camStream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},height:{ideal:1080}}});}
+  catch(e){$('#camInfo').textContent='Camera blocked or not found: '+e.message;return;}
+  v.srcObject=camStream;v.style.display='block';$('#camBtn').textContent='Stop camera';
+  const tr=camStream.getVideoTracks()[0],s=tr.getSettings();
+  $('#camInfo').textContent=`${tr.label||'Camera'} · ${s.width}×${s.height}${s.frameRate?` @ ${Math.round(s.frameRate)} fps`:''}`;
+}
+async function listDevices(){
+  const out=$('#devList');
+  if(!navigator.mediaDevices?.enumerateDevices){out.textContent='This browser can\'t list devices.';return;}
+  let devs=await navigator.mediaDevices.enumerateDevices();
+  if(!devs.some(d=>d.label)){ // labels are hidden until permission is granted
+    out.textContent='Asking for camera/mic permission so device names can be shown…';
+    try{const s=await navigator.mediaDevices.getUserMedia({audio:true,video:true});s.getTracks().forEach(t=>t.stop());}
+    catch(e){try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());}catch(e2){}}
+    devs=await navigator.mediaDevices.enumerateDevices();
+  }
+  const grp={videoinput:'Cameras',audioinput:'Microphones',audiooutput:'Speakers / outputs'};
+  out.innerHTML=Object.entries(grp).map(([k,n])=>{
+    const list=devs.filter(d=>d.kind===k&&d.deviceId!=='communications');
+    return `<div style="margin-bottom:6px"><b style="color:var(--text)">${n} (${list.length})</b><br>${list.length?list.map(d=>'• '+esc(d.label||'(name hidden)')).join('<br>'):'<span style="color:var(--warn)">None found</span>'}</div>`;
+  }).join('')+(devs.some(d=>d.kind==='audiooutput')?'':'<div>Firefox and Safari don\'t list speakers, so an empty speaker list there is normal.</div>');
+}
+
+/* ============ CPU STRESS ============ */
+let cpuWorkers=[],cpuTick=null,cpuHist=[],cpuBucket=0,cpuStart=0;
+const workerSrc=`let ops=0,last=performance.now();onmessage=()=>{for(;;){let x=0;for(let i=1;i<200000;i++){x+=Math.sqrt(i)*Math.sin(i);}ops++;const n=performance.now();if(n-last>=250){postMessage(ops);ops=0;last=n;}}};`;
+function toggleCpu(){
+  if(cpuWorkers.length){stopCpu();return;}
+  const n=navigator.hardwareConcurrency||4,url=URL.createObjectURL(new Blob([workerSrc],{type:'text/javascript'}));
+  cpuHist=[];cpuBucket=0;cpuStart=performance.now();
+  for(let i=0;i<n;i++){const w=new Worker(url);w.onmessage=e=>cpuBucket+=e.data;w.postMessage(0);cpuWorkers.push(w);}
+  $('#cpuBtn').textContent='Stop';const dur=+$('#cpuDur').value;
+  cpuTick=setInterval(()=>{
+    cpuHist.push(cpuBucket);cpuBucket=0;const el=Math.round((performance.now()-cpuStart)/1000);
+    $('#cpuStatus').textContent=`${n} threads · ${el}s / ${dur}s`;
+    $('#cpuNow').textContent=cpuHist[cpuHist.length-1];
+    const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+    const first=avg(cpuHist.slice(2,32)),lastA=avg(cpuHist.slice(-30));
+    if(cpuHist.length>3)$('#cpuFirst').textContent=Math.round(first);
+    if(cpuHist.length>35){$('#cpuLast').textContent=Math.round(lastA);const d=(1-lastA/first)*100;$('#cpuDrop').textContent=(d>0?'-':'+')+Math.abs(d).toFixed(0)+'%';$('#cpuDrop').style.color=d>25?'var(--fail)':d>12?'var(--warn)':'var(--pass)';}
+    spark($('#cpuSpark'),cpuHist);
+    if(el>=dur)stopCpu(true);
+  },1000);
+}
+function stopCpu(done){cpuWorkers.forEach(w=>w.terminate());cpuWorkers=[];clearInterval(cpuTick);$('#cpuBtn').textContent='Start CPU stress';if(done===true)$('#cpuStatus').textContent+=' · finished';}
+function spark(c,data){c.width=c.clientWidth*devicePixelRatio;c.height=c.clientHeight*devicePixelRatio;const x=c.getContext('2d');
+  if(data.length<2)return;const mx=Math.max(...data)*1.1||1;x.strokeStyle='#4f8cff';x.lineWidth=2*devicePixelRatio;x.beginPath();
+  data.forEach((v,i)=>{const px=i/(data.length-1)*c.width,py=c.height-v/mx*c.height;i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();}
+
+/* ============ GPU STRESS ============ */
+let gpuOn=false,gl=null,gpuProg=null,gpuU={};
+function initGpu(){
+  const c=$('#gpuCanvas');gl=c.getContext('webgl',{powerPreference:'high-performance',antialias:false});
+  if(!gl){$('#gpuStatus').textContent='WebGL not available. Use a game or 3DMark instead.';return false;}
+  const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs=`precision highp float;uniform float t;uniform vec2 r;uniform float it;
+  void main(){vec2 uv=(gl_FragCoord.xy*2.-r)/r.y;float a=0.;vec2 z=uv;
+    for(int i=0;i<2000;i++){if(float(i)>=it)break;z=vec2(z.x*z.x-z.y*z.y,2.*z.x*z.y)*0.5+uv*0.9+vec2(sin(t*.3+float(i)*.001),cos(t*.2))*0.3;a+=exp(-length(z))*0.02;z=fract(z+.5)-.5;}
+    vec3 col=.5+.5*cos(a*3.+t+vec3(0.,2.,4.));gl_FragColor=vec4(col,1.);}`;
+  const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s;};
+  gpuProg=gl.createProgram();gl.attachShader(gpuProg,sh(gl.VERTEX_SHADER,vs));gl.attachShader(gpuProg,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(gpuProg);
+  if(!gl.getProgramParameter(gpuProg,gl.LINK_STATUS)){$('#gpuStatus').textContent='Shader failed to compile on this GPU.';return false;}
+  gl.useProgram(gpuProg);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(gpuProg,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  ['t','r','it'].forEach(n=>gpuU[n]=gl.getUniformLocation(gpuProg,n));return true;
+}
+function toggleGpu(){
+  if(gpuOn){gpuOn=false;$('#gpuBtn').textContent='Start GPU stress';return;}
+  if(!gl&&!initGpu())return;
+  gpuOn=true;$('#gpuBtn').textContent='Stop';const c=$('#gpuCanvas'),t0=performance.now();let frames=0,lastF=t0;
+  (function f(t){if(!gpuOn)return;
+    const w=c.clientWidth*devicePixelRatio,h=c.clientHeight*devicePixelRatio;if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
+    gl.viewport(0,0,c.width,c.height);gl.uniform1f(gpuU.t,(t-t0)/1000);gl.uniform2f(gpuU.r,c.width,c.height);gl.uniform1f(gpuU.it,+$('#gpuLoad').value);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);frames++;
+    if(t-lastF>=1000){const el=Math.round((t-t0)/1000);$('#gpuStatus').textContent=`${frames} FPS · ${Math.floor(el/60)}:${String(el%60).padStart(2,'0')} elapsed`;frames=0;lastF=t;}
+    requestAnimationFrame(f);})(performance.now());
+}
+function gpuFull(){const c=$('#gpuCanvas');if(!gpuOn)toggleGpu();c.requestFullscreen?.();}
+document.addEventListener('fullscreenchange',()=>{const c=$('#gpuCanvas');c.style.height=document.fullscreenElement===c?'100vh':'340px';});
+function comboStress(){if(!cpuWorkers.length)toggleCpu();if(!gpuOn)toggleGpu();}
+function stopAllStress(){if(cpuWorkers.length)stopCpu();if(gpuOn)toggleGpu();}
+
+/* ============ RAM TEST ============ */
+const ramWorkerSrc=`onmessage=e=>{
+  const mb=e.data.mb,CH=64,n=Math.ceil(mb/CH),bufs=[];let errors=0;
+  const fill=(a,seed,inv)=>{for(let j=0;j<a.length;j++){const v=Math.imul(j^seed,2654435761)>>>0;a[j]=inv?~v>>>0:v;}};
+  const check=(a,seed,inv)=>{let er=0;for(let j=0;j<a.length;j++){const v=Math.imul(j^seed,2654435761)>>>0;if(a[j]!==(inv?~v>>>0:v)>>>0)er++;}return er;};
+  const t0=performance.now();
+  for(let i=0;i<n;i++){
+    try{bufs.push(new Uint32Array(CH*262144));}catch(err){break;}
+    fill(bufs[i],(i*40503+7)>>>0,false);postMessage({p:(i+1)/n*0.25,msg:'Writing '+((i+1)*CH)+' MB'});
+  }
+  const got=bufs.length*CH,tw=performance.now()-t0;
+  if(!got){postMessage({done:true,mb:0,errors:0});return;}
+  for(let pass=0;pass<2;pass++){
+    const inv=pass===1;
+    for(let i=0;i<bufs.length;i++){
+      const seed=(i*40503+7)>>>0;errors+=check(bufs[i],seed,inv);
+      if(pass===0)fill(bufs[i],seed,true);
+      postMessage({p:0.25+(pass*bufs.length+i+1)/(bufs.length*2)*0.75,msg:'Verifying pass '+(pass+1)+' of 2'});
+    }
+  }
+  postMessage({done:true,mb:got,errors,speed:got/(tw/1000),secs:(performance.now()-t0)/1000});
+};`;
+let ramWorker=null;
+function runRam(){
+  if(ramWorker){ramWorker.terminate();ramWorker=null;$('#ramBtn').textContent='Run memory test';$('#ramStatus').textContent='Stopped';return;}
+  const mb=+$('#ramSize').value;
+  ramWorker=new Worker(URL.createObjectURL(new Blob([ramWorkerSrc],{type:'text/javascript'})));
+  $('#ramBtn').textContent='Stop';$('#ramResult').innerHTML='';$('#ramBar').style.width='0';
+  ramWorker.onmessage=e=>{const d=e.data;
+    if(!d.done){$('#ramBar').style.width=(d.p*100)+'%';$('#ramStatus').textContent=d.msg;return;}
+    ramWorker.terminate();ramWorker=null;$('#ramBtn').textContent='Run memory test';$('#ramBar').style.width='100%';$('#ramStatus').textContent='';
+    if(!d.mb){$('#ramResult').innerHTML='<span style="color:var(--warn)">The browser wouldn\'t give this tab any memory to test. Try a smaller size.</span>';return;}
+    const ok=d.errors===0;
+    $('#ramResult').innerHTML=`<b style="color:${ok?'var(--pass)':'var(--fail)'}">${ok?'✓ No errors':'✗ '+d.errors.toLocaleString()+' memory errors found'}</b> <span class="muted">· tested ${d.mb} MB${d.mb<mb?` (browser allowed ${d.mb} of ${mb} MB)`:''} · ${d.secs.toFixed(1)} s · fill speed ${Math.round(d.speed)} MB/s</span>`+
+      (ok?'':'<div class="note">Memory errors mean faulty RAM. Expect crashes and corrupted files. Run Windows Memory Diagnostic to confirm, and don\'t buy unless the RAM is replaceable and the price reflects it.</div>');
+  };
+  ramWorker.onerror=e=>{$('#ramResult').textContent='Test failed: '+e.message;ramWorker?.terminate();ramWorker=null;$('#ramBtn').textContent='Run memory test';};
+  ramWorker.postMessage({mb});
+}
+
+/* ============ DRIVE TEST ============ */
+const diskWorkerSrc=`onmessage=async e=>{
+  const mb=e.data.mb,CH=8*1024*1024,n=Math.ceil(mb/8),NAME='ulc-speedtest.bin';
+  let root,h;
+  try{
+    root=await navigator.storage.getDirectory();
+    const fh=await root.getFileHandle(NAME,{create:true});
+    h=await fh.createSyncAccessHandle();
+    const buf=new Uint8Array(CH);for(let i=0;i<CH;i+=65536)crypto.getRandomValues(buf.subarray(i,i+65536));
+    h.truncate(0);
+    let t0=performance.now();
+    for(let i=0;i<n;i++){buf[0]=i&255;const w=h.write(buf,{at:i*CH});if(w!==CH)throw new Error('Short write (disk full?)');if(i%4===3||i===n-1)postMessage({p:(i+1)/n*0.5,msg:'Writing '+((i+1)*8)+' MB'});}
+    h.flush();const tw=(performance.now()-t0)/1000;
+    const rb=new Uint8Array(CH);let errs=0;t0=performance.now();
+    for(let i=0;i<n;i++){h.read(rb,{at:i*CH});
+      if(rb[0]!==(i&255))errs++;else for(let j=4096;j<CH;j+=4096)if(rb[j]!==buf[j]){errs++;break;}
+      if(i%4===3||i===n-1)postMessage({p:0.5+(i+1)/n*0.5,msg:'Reading '+((i+1)*8)+' MB'});}
+    const tr=(performance.now()-t0)/1000;
+    h.close();h=null;await root.removeEntry(NAME);
+    postMessage({done:true,w:n*8/tw,r:n*8/tr,errs,mb:n*8});
+  }catch(err){try{h&&h.close();}catch(x){}try{root&&await root.removeEntry(NAME);}catch(x){}postMessage({error:err.message||String(err)});}
+};`;
+let diskWorker=null;
+async function runDisk(){
+  if(diskWorker){diskWorker.terminate();diskWorker=null;$('#diskBtn').textContent='Run drive test';$('#diskStatus').textContent='Stopped';
+    try{(await navigator.storage.getDirectory()).removeEntry('ulc-speedtest.bin').catch(()=>{});}catch(e){}return;}
+  const mb=+$('#diskSize').value;$('#diskResult').innerHTML='';$('#diskBar').style.width='0';
+  if(!navigator.storage?.getDirectory){$('#diskResult').innerHTML='<span style="color:var(--warn)">This browser doesn\'t support the storage API this test needs. Use a recent Chrome or Edge, or use CrystalDiskMark.</span>';return;}
+  try{const est=await navigator.storage.estimate();if(est.quota&&est.quota-est.usage<mb*1024*1024*1.1){$('#diskResult').innerHTML=`<span style="color:var(--warn)">The browser only allows about ${Math.floor((est.quota-est.usage)/1048576)} MB here. Pick a smaller size. (Very low space can also mean the drive itself is almost full.)</span>`;return;}}catch(e){}
+  diskWorker=new Worker(URL.createObjectURL(new Blob([diskWorkerSrc],{type:'text/javascript'})));
+  $('#diskBtn').textContent='Stop';
+  diskWorker.onmessage=e=>{const d=e.data;
+    if(d.msg){$('#diskBar').style.width=(d.p*100)+'%';$('#diskStatus').textContent=d.msg;return;}
+    diskWorker.terminate();diskWorker=null;$('#diskBtn').textContent='Run drive test';$('#diskStatus').textContent='';
+    if(d.error){$('#diskResult').innerHTML=`<span style="color:var(--warn)">Test couldn't run: ${esc(d.error)}. It needs the page to be opened over https:// (the online link) or localhost.</span>`;return;}
+    $('#diskBar').style.width='100%';
+    const slow=d.w<80,ok=d.errs===0;
+    $('#diskResult').innerHTML=`<div class="grid2"><div class="stat"><span class="muted">Write</span><b style="color:${slow?'var(--warn)':'var(--pass)'}">${Math.round(d.w)} MB/s</b></div><div class="stat"><span class="muted">Read</span><b>${Math.round(d.r)} MB/s</b></div><div class="stat"><span class="muted">Data errors</span><b style="color:${ok?'var(--pass)':'var(--fail)'}">${d.errs}</b></div></div>`+
+      (!ok?'<div class="note">Data read back didn\'t match what was written. That points to a failing drive or RAM. Don\'t buy without a full diagnostic.</div>':slow?'<div class="note">Write speed is low. Check the drive type with the PowerShell command in Specs & health (MediaType should be SSD), and run CrystalDiskMark to confirm.</div>':'');
+  };
+  diskWorker.onerror=e=>{$('#diskResult').textContent='Test failed: '+e.message;diskWorker?.terminate();diskWorker=null;$('#diskBtn').textContent='Run drive test';};
+  diskWorker.postMessage({mb});
+}
+
+/* ============ BATTERY DRAIN ============ */
+let drain=null;
+const fmtDur=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:`${m}m ${s%60}s`;};
+async function toggleDrain(){
+  if(drain){clearInterval(drain.iv);drain=null;$('#drainBtn').textContent='Start drain test';$('#drainStatus').textContent+=' · stopped';return;}
+  if(!navigator.getBattery){$('#drainStatus').textContent='This browser doesn\'t expose the battery. Use Chrome or Edge, or watch the % in the taskbar with a timer.';return;}
+  const b=await navigator.getBattery();
+  drain={b,t0:Date.now(),l0:b.level,hist:[b.level*100],iv:null};
+  $('#drainBtn').textContent='Stop';
+  const paint=()=>{if(!drain)return;
+    const el=(Date.now()-drain.t0)/1000,used=(drain.l0-b.level)*100;
+    $('#drLevel').textContent=`${Math.round(drain.l0*100)}% → ${Math.round(b.level*100)}%`;
+    $('#drTime').textContent=fmtDur(el);
+    $('#drainStatus').textContent=b.charging?'⚠ Charger is plugged in. Unplug it, then press Stop and Start again.':'Running on battery…';
+    $('#drainStatus').style.color=b.charging?'var(--warn)':'';
+    if(used>=1&&el>=120){const rate=used/(el/3600);$('#drRate').textContent=rate.toFixed(1)+' %/h';$('#drEst').textContent=fmtDur(100/rate*3600);}
+    else{$('#drRate').textContent='waiting…';$('#drEst').textContent=isFinite(b.dischargingTime)&&b.dischargingTime>0?'~'+fmtDur(b.dischargingTime/b.level)+' (OS)':'—';}
+  };
+  drain.iv=setInterval(()=>{if(!drain)return;drain.hist.push(b.level*100);spark($('#drSpark'),drain.hist);paint();},5000);
+  paint();
+}
+
+/* ============ SLEEP / WAKE ============ */
+let sleepIv=null,sleepLast=0,sleepEvents=[];
+function toggleSleep(){
+  if(sleepIv){clearInterval(sleepIv);sleepIv=null;$('#sleepBtn').textContent='Start detector';$('#sleepStatus').textContent='';return;}
+  sleepLast=Date.now();$('#sleepBtn').textContent='Stop detector';$('#sleepStatus').textContent='Watching… close the lid now.';
+  sleepIv=setInterval(()=>{const now=Date.now(),gap=(now-sleepLast)/1000;sleepLast=now;
+    if(gap>8){sleepEvents.push(`${new Date(now).toLocaleTimeString()}  Paused for ${fmtDur(gap)}, then resumed ✓`);
+      $('#sleepLog').textContent=sleepEvents.join('\n');$('#sleepStatus').textContent='Wake detected.';}
+  },1000);
+}
+
+/* ============ REPORT ============ */
+const LBL={pass:'PASS',fail:'FAIL',skip:'N/A'};
+function buildReport(){
+  const m=state.meta;
+  $('#repMeta').innerHTML=[m.model&&`<b>${esc(m.model)}</b>`,m.specs&&esc(m.specs),m.price&&`Price: ${esc(m.price)}`,m.seller&&esc(m.seller),new Date().toLocaleString()].filter(Boolean).join(' · ');
+  const c=k=>TESTS.filter(t=>state.res[t.id]===k).length,none=TESTS.filter(t=>!state.res[t.id]).length;
+  const v=verdict();
+  $('#repVerdict').innerHTML=`<div class="verdict ${v.cls}"><b>${v.title}</b>${v.text}</div>`;
+  $('#repStats').innerHTML=`<div class="stat"><b style="color:var(--pass)">${c('pass')}</b>Passed</div><div class="stat"><b style="color:var(--fail)">${c('fail')}</b>Failed</div><div class="stat"><b>${c('skip')}</b>N/A</div><div class="stat"><b class="muted">${none}</b>Not checked</div>`;
+  const fails=TESTS.filter(t=>state.res[t.id]==='fail');
+  $('#repFails').innerHTML=`<h3 style="margin-top:0">${fails.length?'⚠ Problems found':'✓ No failures marked'}</h3>`+
+    (fails.length?fails.map(t=>`<div class="rep-item"><span class="st fail">FAIL</span><div>${esc(t.label)}${t.crit?'<span class="tag-crit">deal-breaker</span>':''}<div class="muted">${esc(t.title)}${state.notes[t.id]?' · '+esc(state.notes[t.id]):''}</div></div></div>`).join('')+'<p class="muted" style="margin-top:10px">Use these to negotiate the price or walk away. Swollen battery, Activation Lock, company management or a serial mismatch are usually deal-breakers.</p>':
+     (none?`<p class="muted">${none} items still unchecked.</p>`:'<p class="muted">Everything checked. Looks good!</p>'));
+  let html='<h3 style="margin-top:0">All checks</h3>',last='';
+  TESTS.forEach(t=>{if(t.title!==last){html+=`<h3>${esc(t.title)}</h3>`;last=t.title;}
+    const s=state.res[t.id]||'none';html+=`<div class="rep-item"><span class="st ${s}">${LBL[s]||'—'}</span><div>${esc(t.label)}${state.notes[t.id]?`<div class="muted">${esc(state.notes[t.id])}</div>`:''}</div></div>`;});
+  $('#repAll').innerHTML=html;
+}
+function verdict(){
+  const fails=TESTS.filter(t=>state.res[t.id]==='fail'),crit=fails.filter(t=>t.crit),none=TESTS.filter(t=>!state.res[t.id]).length;
+  if(crit.length)return{cls:'bad',title:'✗ Walk away (or get a much better deal)',text:`${crit.length} deal-breaker${crit.length>1?'s':''} failed: ${crit.map(t=>esc(t.label)).join('; ')}.`};
+  if(fails.length)return{cls:'mid',title:'⚠ Negotiate',text:`${fails.length} problem${fails.length>1?'s':''} found, none of them deal-breakers. Get repair quotes and ask for that off the price.`};
+  if(none>TESTS.length/2)return{cls:'none',title:'Not enough checked yet',text:`${none} of ${TESTS.length} items still unchecked.`};
+  if(none)return{cls:'good',title:'✓ Looking good so far',text:`No failures. ${none} item${none>1?'s':''} still unchecked.`};
+  return{cls:'good',title:'✓ Looks good',text:'Every item checked with no failures.'};
+}
+function copyReport(){
+  const m=state.meta,v=verdict();let s=`USED LAPTOP CHECK\n${[m.model,m.specs,m.price,m.seller].filter(Boolean).join(' | ')}\n${new Date().toLocaleString()}\nVERDICT: ${v.title.replace(/^[^A-Za-z]+/,'')} - ${v.text.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>')}\n`;
+  let last='';TESTS.forEach(t=>{if(t.title!==last){s+=`\n[${t.title}]\n`;last=t.title;}s+=`${(LBL[state.res[t.id]]||'----').padEnd(4)}  ${t.label}${state.notes[t.id]?' — '+state.notes[t.id]:''}\n`;});
+  navigator.clipboard?.writeText(s).then(()=>alertBtn('Copied!'));
+}
+function alertBtn(msg){const b=[...document.querySelectorAll('#s-report .btn')][1];const o=b.textContent;b.textContent=msg;setTimeout(()=>b.textContent=o,1200);}
+function resetAll(){if(!confirm('Clear all results, notes and laptop details?'))return;state={res:{},notes:{},meta:{}};save();location.hash='start';location.reload();}
+
+/* ============ INIT ============ */
+updateProgress();showFromHash();
+</script>
+</body>
+</html>

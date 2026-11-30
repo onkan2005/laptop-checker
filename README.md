@@ -1,0 +1,53 @@
+# Used Laptop Checker
+
+A free, single-page web app for testing a second-hand laptop before you buy it. Open it **on the laptop you're checking** and go through each tab. It has 83 checks, and the report gives a verdict (walk away / negotiate / looks good) based on what failed.
+
+## What it tests
+
+**Automatic / interactive tests**
+- System info: OS, CPU threads, GPU name, screen resolution, HDR, touch, live battery level/charging
+- Screen test: full-screen colors, backlight bleed, gradients, checkerboard, stuck-pixel flasher, lid-flex flicker, viewing angles
+- Refresh rate: measures the real Hz, plus a motion smoothness test
+- Keyboard: on-screen layout that lights up each key, key rollover (how many keys register at once) and key chatter (double-firing) detection
+- Touchpad: tracking canvas, left/right/middle/double click, scroll, pinch zoom, touchscreen multi-touch count
+- Speakers: left/right/both tones and a bass→treble rattle sweep
+- Microphone: level meter plus 5-second record and playback
+- Webcam: live preview with resolution and fps, plus a list of every camera, mic and speaker the system reports
+- CPU stress: uses all threads, with a throttling (score drop) indicator
+- GPU stress: WebGL shader load with an FPS counter and fullscreen mode
+- CPU + GPU combined stress (worst-case heat and power)
+- RAM test: fills memory with patterns and verifies it twice (normal + inverted)
+- Drive test: writes, reads back and verifies a temporary file, with rough write/read speeds
+- Battery drain test: measures %/hour on battery and estimates full runtime
+- Sleep & wake detector: confirms the laptop sleeps when the lid closes and resumes properly
+
+**Manual checklists** (with step-by-step instructions and copyable commands)
+- Body & physical: hinges, screws, swollen battery, liquid damage, lid/deck flex, charger
+- Specs & health: CPU/RAM/GPU/storage verification, SSD health and wear (CrystalDiskInfo or PowerShell), temps, brand hardware diagnostics, crash/blue-screen history, BIOS lock
+- Battery: `powercfg /batteryreport`, macOS battery health, cycle count, unplug test
+- Ports & wireless: USB-A/C, HDMI, LAN, SD, Wi-Fi, Bluetooth, DC jack
+- Software & locks: Windows/Office activation, edition and install date, TPM 2.0 / Secure Boot, company management (MDM), Apple Activation Lock, BitLocker
+- Warranty & papers: serial number commands, warranty lookup links for 12 brands, receipt checks
+
+**Report**: verdict, deal-breakers highlighted, pass/fail summary, problems list, print/save as PDF, copy as text.
+
+Everything runs in the browser, and results are saved in localStorage. There is no backend and no data leaves the device.
+
+## Deploy
+
+It's one static `index.html` with no build step.
+
+### Vercel
+1. Push this folder to a GitHub repo.
+2. Go to vercel.com → **Add New → Project** → import the repo.
+3. Framework preset: **Other**. Leave the build command empty and keep the output directory as the root.
+4. Click **Deploy**.
+
+### GitHub Pages
+Go to repo **Settings → Pages**. Under Source pick **Deploy from a branch**, select branch `main` and folder `/ (root)`, then save.
+
+### Run locally
+Just open `index.html`. Camera, mic and the drive test need `https://` or `localhost`, so for those run `npx serve .` or `python -m http.server`.
+
+## Browser support
+Chrome or Edge is recommended. Firefox and Safari work, but they don't show the battery readout (so no drain test), may hide the GPU name, and don't list speakers.
