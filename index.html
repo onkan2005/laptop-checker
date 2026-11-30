@@ -5,125 +5,247 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Used Laptop Checker — test a 2nd-hand laptop before you buy</title>
 <meta name="description" content="Free browser-based checklist and tests for buying a second-hand laptop: dead pixels, refresh rate, keyboard, speakers, mic, webcam, CPU/GPU stress, battery, warranty.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("ulc.theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>
 :root{
-  --bg:#0f1115;--panel:#171a21;--panel2:#1e222b;--line:#2a2f3a;--text:#e7e9ee;--muted:#9aa3b2;
-  --accent:#4f8cff;--pass:#2fb36d;--fail:#e5484d;--skip:#8a8f98;--warn:#f0a020;
-  --radius:10px;font-size:15px;
+  --bg:#f2efe6;--panel:#fbf9f3;--panel2:#e9e5d9;--line:#dcd6c7;--line2:#bfb8a6;
+  --text:#1c1b18;--muted:#686357;--faint:#9a9486;
+  --accent:#e2502a;--ink:#1c1b18;--ink-text:#fbf9f3;
+  --pass:#1d7a4c;--fail:#c2361f;--skip:#8a8476;--warn:#a86d12;
+  --pass-bg:#dcecdf;--fail-bg:#f6dcd4;--warn-bg:#f3e7cc;--info-bg:#e9e5d9;
+  --code-bg:#1c1b18;--code-text:#efe9da;
+  --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --radius:4px;font-size:15px;color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#131311;--panel:#1a1916;--panel2:#24231f;--line:#302e28;--line2:#47443b;
+  --text:#ece7da;--muted:#a19b8d;--faint:#6f6a5e;
+  --accent:#ff6a3d;--ink:#ece7da;--ink-text:#131311;
+  --pass:#47c088;--fail:#ff6a52;--skip:#8a8476;--warn:#e3a53c;
+  --pass-bg:#16301f;--fail-bg:#3b1a13;--warn-bg:#33280f;--info-bg:#211f1b;
+  --code-bg:#0b0b0a;--code-text:#ece7da;color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#131311;--panel:#1a1916;--panel2:#24231f;--line:#302e28;--line2:#47443b;
+  --text:#ece7da;--muted:#a19b8d;--faint:#6f6a5e;
+  --accent:#ff6a3d;--ink:#ece7da;--ink-text:#131311;
+  --pass:#47c088;--fail:#ff6a52;--skip:#8a8476;--warn:#e3a53c;
+  --pass-bg:#16301f;--fail-bg:#3b1a13;--warn-bg:#33280f;--info-bg:#211f1b;
+  --code-bg:#0b0b0a;--code-text:#ece7da;color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
-a{color:var(--accent)}
-header{position:sticky;top:0;z-index:20;background:rgba(15,17,21,.96);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-header h1{font-size:1.05rem;margin:0;white-space:nowrap}
-.progress{flex:1;min-width:180px;display:flex;align-items:center;gap:10px}
-.bar{flex:1;height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;display:flex}
-.bar span{height:100%}
-.progress small{color:var(--muted);white-space:nowrap}
-.layout{display:flex;min-height:calc(100vh - 54px)}
-nav{width:220px;flex-shrink:0;border-right:1px solid var(--line);padding:12px 8px;position:sticky;top:54px;height:calc(100vh - 54px);overflow:auto}
-nav button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:none;border:0;color:var(--muted);padding:8px 10px;border-radius:8px;cursor:pointer;font:inherit}
-nav button:hover{background:var(--panel2);color:var(--text)}
-nav button.active{background:var(--panel2);color:var(--text);font-weight:600}
-nav .cnt{font-size:.75rem;color:var(--muted)}
-nav .navgroup{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:#5f6775;padding:12px 10px 4px}
-main{flex:1;padding:20px 24px 80px;max-width:1100px;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:3px}
+b,strong{font-weight:600}
+::selection{background:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:20;height:56px;background:var(--bg);border-bottom:1px solid var(--text);padding:0 20px;display:flex;align-items:center;gap:22px}
+.brand{font-family:var(--mono);font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;margin:0}
+.brand i{width:11px;height:11px;background:var(--accent);display:inline-block}
+.brand span{color:var(--faint);font-weight:500}
+.progress{flex:1;min-width:120px;display:flex;align-items:center;gap:14px}
+.bar{flex:1;height:6px;background:var(--panel2);display:flex;overflow:hidden}
+.bar span{height:100%;transition:width .25s}
+.progress small{font-family:var(--mono);font-size:.72rem;color:var(--muted);white-space:nowrap}
+.hbtns{display:flex;gap:8px}
+.icon-btn{width:34px;padding:0;justify-content:center;height:34px;flex-shrink:0}
+.icon-btn svg{flex-shrink:0;width:16px;height:16px}
+
+/* ---------- nav ---------- */
+.layout{display:flex;min-height:calc(100vh - 56px)}
+nav{width:252px;flex-shrink:0;border-right:1px solid var(--line);padding:14px 0 48px;position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto;background:var(--bg)}
+nav .navgroup{font-family:var(--mono);font-size:.66rem;text-transform:uppercase;letter-spacing:.14em;color:var(--faint);padding:20px 20px 6px}
+nav button{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:6px;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;color:var(--muted);padding:6px 18px 6px 17px;cursor:pointer;font:inherit;font-size:.9rem;line-height:1.35}
+nav button .n{font-family:var(--mono);font-size:.7rem;color:var(--faint)}
+nav button:hover{color:var(--text);background:var(--panel2)}
+nav button.active{color:var(--text);border-left-color:var(--accent);background:var(--panel);font-weight:600}
+nav button.active .n{color:var(--accent)}
+nav .cnt{font-family:var(--mono);font-size:.68rem;color:var(--faint);display:flex;align-items:center;gap:7px;font-weight:400}
+nav .cnt i{width:8px;height:8px;border:1px solid var(--line2);display:inline-block}
+nav .cnt i.part{border-color:var(--text);background:linear-gradient(90deg,var(--text) 50%,transparent 50%)}
+nav .cnt i.done{border-color:var(--pass);background:var(--pass)}
+nav .cnt i.bad{border-color:var(--fail);background:var(--fail)}
+
+/* ---------- main ---------- */
+main{flex:1;padding:40px 52px 120px;max-width:1060px;min-width:0}
 section{display:none}
-section.active{display:block}
-h2{margin:0 0 4px;font-size:1.4rem}
-h3{margin:22px 0 8px;font-size:1.05rem}
-.lead{color:var(--muted);margin:0 0 18px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
-.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit;font-size:.92rem}
-.btn:hover{border-color:#3c4352}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.danger{border-color:var(--fail);color:#ffb4b6}
-.btn:disabled{opacity:.5;cursor:not-allowed}
+section.active{display:block;animation:secIn .2s ease-out}
+@keyframes secIn{from{opacity:0;transform:translateY(5px)}}
+@media (prefers-reduced-motion:reduce){section.active{animation:none}}
+.eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;display:flex;gap:12px;align-items:center}
+.eyebrow::after{content:"";flex:1;height:1px;background:var(--line)}
+h2{margin:0 0 10px;font-size:2.2rem;line-height:1.08;letter-spacing:-.025em;font-weight:600}
+h3{margin:28px 0 12px;font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;font-weight:600;color:var(--muted)}
+.lead{color:var(--muted);margin:0 0 30px;max-width:64ch;font-size:1.02rem}
+.lead b{color:var(--text)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;margin-bottom:16px}
+.card > h3:first-child{margin-top:0}
+.card ul,.card ol{padding-left:20px;margin:8px 0}
+.card li{margin:4px 0}
+.btn{background:transparent;border:1px solid var(--line2);color:var(--text);padding:8px 14px;border-radius:var(--radius);cursor:pointer;font:inherit;font-size:.87rem;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:background .12s,border-color .12s,color .12s;line-height:1.3}
+.btn:hover{border-color:var(--text);background:var(--panel2)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--ink-text)}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{border-color:var(--fail);color:var(--fail)}
+.btn.danger:hover{background:var(--fail);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.check{border-top:1px solid var(--line);padding:12px 0}
-.check:first-child{border-top:0}
-.check .lbl{font-weight:600}
-.check .how{color:var(--muted);font-size:.9rem;margin:4px 0 8px}
-.check .how ol,.check .how ul{margin:4px 0;padding-left:20px}
-.res{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
-.res button{background:var(--panel2);border:1px solid var(--line);color:var(--muted);padding:4px 10px;border-radius:6px;cursor:pointer;font:inherit;font-size:.85rem}
-.res button.on[data-res=pass]{background:var(--pass);border-color:var(--pass);color:#fff}
-.res button.on[data-res=fail]{background:var(--fail);border-color:var(--fail);color:#fff}
-.res button.on[data-res=skip]{background:var(--skip);border-color:var(--skip);color:#fff}
-.res input{flex:1;min-width:160px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 8px;font:inherit;font-size:.85rem}
-code.cmd{display:inline-block;background:#0a0c10;border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-family:ui-monospace,Consolas,monospace;font-size:.85rem;cursor:copy;color:#cfe1ff;word-break:break-all}
-code.cmd:hover{border-color:var(--accent)}
-code.cmd.copied{border-color:var(--pass)}
-table.kv{width:100%;border-collapse:collapse;font-size:.92rem}
-table.kv td{padding:6px 8px;border-top:1px solid var(--line);vertical-align:top}
-table.kv td:first-child{color:var(--muted);width:38%}
-.note{background:#241e10;border:1px solid #4a3b14;color:#f3d58a;border-radius:8px;padding:10px 12px;font-size:.9rem;margin:10px 0}
-.tip{background:#10202f;border:1px solid #1d3d5c;color:#bcdcff;border-radius:8px;padding:10px 12px;font-size:.9rem;margin:10px 0}
-.big{font-size:2.4rem;font-weight:700;font-variant-numeric:tabular-nums}
 .muted{color:var(--muted)}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-input.field,select.field{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 10px;font:inherit;width:100%}
-label.f{display:block;font-size:.85rem;color:var(--muted);margin-bottom:10px}
-/* fullscreen color overlay */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+
+/* ---------- check items ---------- */
+.check{display:grid;grid-template-columns:46px 1fr;border-top:1px solid var(--line);padding:18px 0}
+.check:first-child{border-top:0;padding-top:2px}
+.check:last-child{padding-bottom:2px}
+.check .idx{font-family:var(--mono);font-size:.74rem;color:var(--faint);padding-top:3px}
+.check .body{min-width:0}
+.check .lbl{font-weight:600;font-size:.98rem;line-height:1.4}
+.check .how{color:var(--muted);font-size:.875rem;margin:6px 0 0;max-width:76ch}
+.check .how ol,.check .how ul{margin:4px 0;padding-left:20px}
+.check[data-state="pass"] .idx{color:var(--pass)}
+.check[data-state="fail"] .idx,.check[data-state="fail"] .lbl{color:var(--fail)}
+.check[data-state="skip"] .lbl{color:var(--muted)}
+.res{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:var(--radius);overflow:hidden;flex-shrink:0}
+.res button{background:transparent;border:0;border-right:1px solid var(--line2);color:var(--muted);padding:6px 14px;cursor:pointer;font-family:var(--mono);font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.res button:last-child{border-right:0}
+.res button:hover{background:var(--panel2);color:var(--text)}
+.res button.on[data-res=pass]{background:var(--pass);color:#fff}
+.res button.on[data-res=fail]{background:var(--fail);color:#fff}
+.res button.on[data-res=skip]{background:var(--skip);color:#fff}
+.res input{flex:1;min-width:160px;background:transparent;border:0;border-bottom:1px dashed var(--line2);border-radius:0;color:var(--text);padding:5px 2px;font:inherit;font-size:.875rem}
+.res input::placeholder{color:var(--faint)}
+.res input:focus{outline:0;border-bottom:1px solid var(--accent)}
+.tag-crit{display:inline-block;font-family:var(--mono);font-size:.6rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--fail);border:1px solid currentColor;border-radius:2px;padding:1px 5px;margin-left:8px;vertical-align:2px}
+
+code.cmd{display:inline-block;background:var(--code-bg);color:var(--code-text);border:1px solid transparent;border-radius:3px;padding:2px 8px;font-family:var(--mono);font-size:.78rem;cursor:copy;word-break:break-all;line-height:1.6;margin:2px 0}
+code.cmd:hover{border-color:var(--accent)}
+code.cmd.copied{border-color:var(--pass);box-shadow:0 0 0 2px var(--pass-bg)}
+code:not(.cmd){font-family:var(--mono);font-size:.85em}
+
+table.kv{width:100%;border-collapse:collapse}
+table.kv td{padding:10px 0;border-top:1px solid var(--line);vertical-align:top}
+table.kv tr:first-child td{border-top:0;padding-top:0}
+table.kv td:first-child{color:var(--muted);width:34%;font-size:.86rem;padding-right:18px}
+table.kv td:last-child{font-family:var(--mono);font-size:.8rem;word-break:break-word}
+table.kv td:last-child .muted{font-family:var(--sans);font-size:.82rem;display:block;margin-top:2px}
+
+.note,.tip{border-left:3px solid var(--warn);background:var(--warn-bg);padding:12px 16px;font-size:.875rem;margin:16px 0;border-radius:0 var(--radius) var(--radius) 0}
+.tip{border-left-color:var(--line2);background:var(--info-bg)}
+.big{font-family:var(--mono);font-size:3rem;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+input.field,select.field{background:var(--bg);border:1px solid var(--line2);color:var(--text);border-radius:var(--radius);padding:8px 10px;font:inherit;font-size:.9rem;width:100%}
+input.field:focus,select.field:focus{outline:0;border-color:var(--accent)}
+input.field::placeholder{color:var(--faint)}
+label.f{display:block;font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+label.f input{margin-top:7px;font-family:var(--sans);letter-spacing:0;text-transform:none}
+
+/* ---------- start page ---------- */
+.hero h2{font-size:3rem;max-width:16ch}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);margin-bottom:16px}
+.steps div{padding:18px 20px;border-left:1px solid var(--line)}
+.steps div:first-child{border-left:0}
+.steps b{display:block;font-family:var(--mono);font-size:.7rem;color:var(--accent);letter-spacing:.1em;margin-bottom:6px}
+.steps span{font-size:.9rem;color:var(--muted)}
+.list-plain{list-style:none;padding:0!important;margin:0!important;counter-reset:li}
+.list-plain li{counter-increment:li;position:relative;padding:10px 0 10px 38px;border-top:1px solid var(--line);margin:0!important}
+.list-plain li:first-child{border-top:0;padding-top:0}
+.list-plain li::before{content:counter(li,decimal-leading-zero);position:absolute;left:0;top:13px;font-family:var(--mono);font-size:.72rem;color:var(--faint)}
+.list-plain li:first-child::before{top:3px}
+
+/* ---------- fullscreen color overlay ---------- */
 #overlay{position:fixed;inset:0;z-index:100;display:none;cursor:none}
 #overlay.show{display:block}
-#overlay .hint{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;padding:6px 12px;border-radius:8px;font-size:.85rem;transition:opacity .5s;pointer-events:none}
-/* keyboard */
-#kb{user-select:none}
+#overlay .hint{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;padding:7px 14px;border-radius:3px;font-family:var(--mono);font-size:.75rem;transition:opacity .5s;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- keyboard ---------- */
+#kb{user-select:none;padding:14px;background:var(--panel2);border-radius:8px}
 .kbrow{display:flex;gap:5px;margin-bottom:5px}
-.key{flex:1 1 0;min-width:0;height:42px;border:1px solid var(--line);background:var(--panel2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.78rem;color:var(--muted);transition:background .08s}
-.key.hit{background:#163d2a;border-color:var(--pass);color:#c9f5dc}
-.key.down{background:var(--pass);color:#fff}
-#extraKeys .key{flex:0 0 auto;padding:0 10px}
-/* touchpad */
-#pad{width:100%;height:300px;background:var(--bg);border:1px dashed #3c4352;border-radius:8px;touch-action:none;display:block}
-.pill{display:inline-block;padding:4px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);font-size:.85rem;margin:2px}
-.pill.ok{background:#163d2a;border-color:var(--pass);color:#c9f5dc}
-.meter{height:16px;background:var(--panel2);border-radius:99px;overflow:hidden}
-.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pass),var(--warn),var(--fail));transition:width .05s}
-video{max-width:100%;border-radius:8px;background:#000}
-canvas.spark{width:100%;height:90px;background:var(--bg);border-radius:8px;border:1px solid var(--line)}
-#gpuCanvas{width:100%;height:340px;border-radius:8px;background:#000;display:block}
-#motion{width:100%;height:140px;background:#000;border-radius:8px;display:block}
-.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
-.stat{background:var(--panel2);border-radius:8px;padding:10px;text-align:center}
-.stat b{display:block;font-size:1.6rem}
-.rep-item{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:.92rem}
-.rep-item .st{width:60px;flex-shrink:0;font-weight:700}
-.st.pass{color:var(--pass)}.st.fail{color:var(--fail)}.st.skip{color:var(--skip)}.st.none{color:#5f6775}
-.tag-crit{display:inline-block;font-size:.7rem;font-weight:700;color:#ffb4b6;border:1px solid var(--fail);border-radius:99px;padding:0 7px;margin-left:6px;vertical-align:middle}
-.verdict{border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;font-size:1.05rem}
-.verdict b{display:block;font-size:1.3rem}
-.verdict.bad{background:#3a1416;border:1px solid var(--fail)}
-.verdict.mid{background:#3a2a10;border:1px solid var(--warn)}
-.verdict.good{background:#12301f;border:1px solid var(--pass)}
-.verdict.none{background:var(--panel2);border:1px solid var(--line)}
-.log{font-family:ui-monospace,Consolas,monospace;font-size:.82rem;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;max-height:160px;overflow:auto;white-space:pre-wrap}
+.kbrow:last-child{margin-bottom:0}
+.key{flex:1 1 0;min-width:0;height:44px;border:1px solid var(--line2);border-bottom-width:3px;background:var(--panel);border-radius:5px;display:flex;align-items:flex-start;padding:5px 7px;font-family:var(--mono);font-size:.68rem;color:var(--muted);overflow:hidden;white-space:nowrap;transition:background .08s}
+.key.hit{background:var(--pass-bg);border-color:var(--pass);color:var(--pass)}
+.key.down{background:var(--pass);border-color:var(--pass);color:#fff}
+#extraKeys{margin-top:6px}
+#extraKeys .key{flex:0 0 auto;height:32px;padding:6px 10px}
+
+/* ---------- touchpad ---------- */
+#pad{width:100%;height:300px;background-color:var(--bg);background-image:radial-gradient(var(--line2) 1px,transparent 1px);background-size:22px 22px;border:1px solid var(--line2);border-radius:var(--radius);touch-action:none;display:block;cursor:crosshair}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border:1px solid var(--line2);border-radius:var(--radius);font-family:var(--mono);font-size:.7rem;margin:3px 2px;color:var(--muted)}
+.pill::before{content:"";width:7px;height:7px;border:1px solid currentColor;flex-shrink:0}
+.pill.ok{border-color:var(--pass);color:var(--pass);background:var(--pass-bg)}
+.pill.ok::before{background:currentColor}
+
+.meter{height:12px;background:repeating-linear-gradient(90deg,var(--panel2) 0 6px,transparent 6px 8px);overflow:hidden}
+.meter span{display:block;height:100%;width:0;background:var(--accent);transition:width .05s}
+video{max-width:100%;border-radius:var(--radius);background:#000}
+canvas.spark{width:100%;height:90px;background:var(--bg);border-radius:var(--radius);border:1px solid var(--line)}
+#gpuCanvas{width:100%;height:340px;border-radius:var(--radius);background:#000;display:block}
+#motion{width:100%;height:140px;background:#000;border-radius:var(--radius);display:block}
+
+/* ---------- stats & report ---------- */
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.stat{border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;background:var(--panel);font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.stat b{display:block;font-size:1.55rem;font-weight:600;letter-spacing:-.02em;text-transform:none;color:var(--text);font-variant-numeric:tabular-nums;line-height:1.2;margin:2px 0}
+.stat span.muted{display:block}
+.rep-item{display:flex;gap:14px;padding:9px 0;border-top:1px solid var(--line);font-size:.9rem}
+.rep-item .st{width:52px;flex-shrink:0;font-family:var(--mono);font-size:.7rem;font-weight:700;letter-spacing:.08em;padding-top:2px}
+.st.pass{color:var(--pass)}.st.fail{color:var(--fail)}.st.skip{color:var(--skip)}.st.none{color:var(--faint)}
+.verdict{border:2px solid var(--line2);border-radius:var(--radius);padding:20px 24px;margin-bottom:16px;background:var(--panel)}
+.verdict b{display:block;font-size:1.7rem;letter-spacing:-.02em;line-height:1.15;margin-bottom:6px}
+.verdict::before{display:block;font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;content:"Verdict"}
+.verdict.bad{border-color:var(--fail)}.verdict.bad b{color:var(--fail)}
+.verdict.mid{border-color:var(--warn)}.verdict.mid b{color:var(--warn)}
+.verdict.good{border-color:var(--pass)}.verdict.good b{color:var(--pass)}
+.log{font-family:var(--mono);font-size:.78rem;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;max-height:160px;overflow:auto;white-space:pre-wrap}
+
 .menu-toggle{display:none}
-@media (max-width:820px){
-  nav{position:fixed;left:0;top:54px;background:var(--bg);z-index:30;transform:translateX(-100%);transition:transform .2s;height:calc(100vh - 54px)}
-  nav.open{transform:none}
-  .menu-toggle{display:inline-block}
-  main{padding:16px}
-  .key{font-size:.6rem;height:34px}
+@media (max-width:860px){
+  header{padding:0 12px;gap:12px}
+  .brand span{display:none}
+  nav{position:fixed;left:0;top:56px;z-index:30;transform:translateX(-100%);transition:transform .2s;box-shadow:none}
+  nav.open{transform:none;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .menu-toggle{display:inline-flex}
+  main{padding:26px 16px 90px}
+  h2,.hero h2{font-size:1.9rem}
+  .card{padding:18px 16px}
+  .check{grid-template-columns:34px 1fr}
+  .steps{grid-template-columns:1fr}
+  .steps div{border-left:0;border-top:1px solid var(--line)}
+  .steps div:first-child{border-top:0}
+  #kb{padding:8px}
+  .kbrow{gap:3px;margin-bottom:3px}
+  .key{font-size:.52rem;height:34px;padding:3px 4px;border-radius:3px}
+  table.kv td:first-child{width:40%}
+}
+@media (max-width:520px){
+  header{gap:10px}
+  .progress{min-width:0}
+  .progress small{display:none}
+  .brand{font-size:.72rem;gap:8px}
+  .hbtns .btn:not(.icon-btn){padding:8px 10px}
 }
 @media print{
-  header .row,nav,.res button,.no-print{display:none!important}
-  body,html{background:#fff;color:#000}
+  :root{--bg:#fff;--panel:#fff;--text:#000;--muted:#444;--line:#ccc}
+  header,nav,.res button,.no-print{display:none!important}
+  main{padding:0}
   section{display:none!important}
   #s-report{display:block!important}
-  .card{border-color:#ccc;background:#fff}
-  .stat{background:#f3f3f3}
 }
 </style>
 </head>
 <body>
 
 <header>
-  <button class="btn menu-toggle" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
-  <h1>💻 Used Laptop Checker</h1>
+  <button class="btn icon-btn menu-toggle" aria-label="Menu" onclick="document.querySelector('nav').classList.toggle('open')"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5"/></svg></button>
+  <a class="brand" href="#start"><i></i>Laptop Check <span>/ used-laptop inspection</span></a>
   <div class="progress"><div class="bar" id="topBar"></div><small id="topTxt">0 checked</small></div>
-  <div class="row">
+  <div class="hbtns">
+    <button class="btn icon-btn" id="themeBtn" aria-label="Toggle light or dark theme" title="Light / dark" onclick="toggleTheme()"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg></button>
     <button class="btn" onclick="go('report')">Report</button>
   </div>
 </header>
@@ -134,8 +256,16 @@ canvas.spark{width:100%;height:90px;background:var(--bg);border-radius:8px;borde
 
 <!-- ================= START ================= -->
 <section id="s-start" data-title="Start here" data-group="Start">
-  <h2>Check a second-hand laptop</h2>
-  <p class="lead">Run this page <b>on the laptop you're buying</b>. Go through every tab, mark each item Pass / Fail / Skip, then open the Report at the end. Progress is saved in this browser.</p>
+  <div class="hero">
+  <h2>Inspect it before you pay for it.</h2>
+  <p class="lead">Open this page <b>on the laptop you're buying</b> and work down the list on the left. Each item gets a Pass, Fail or N/A, and the report at the end tells you whether to walk away, negotiate or buy. Progress is saved in this browser.</p>
+  </div>
+
+  <div class="steps">
+    <div><b>01</b><span>Note what the seller advertised, below.</span></div>
+    <div><b>02</b><span>Run the automatic tests, then the manual checks.</span></div>
+    <div><b>03</b><span>Read the verdict and use failures to negotiate.</span></div>
+  </div>
 
   <div class="card">
     <h3 style="margin-top:0">Laptop being checked</h3>
@@ -149,14 +279,14 @@ canvas.spark{width:100%;height:90px;background:var(--bg);border-radius:8px;borde
 
   <div class="card">
     <h3 style="margin-top:0">Before you start</h3>
-    <ul>
+    <ul class="list-plain">
       <li><b>Plug in the charger.</b> Many laptops cap the refresh rate and GPU speed when on battery.</li>
       <li>Use <b>Chrome or Edge</b>. They support the most tests here, including the battery readout and GPU name.</li>
       <li>Bring: a USB flash drive, earphones, your phone (hotspot and Bluetooth test), and an HDMI cable if you can.</li>
       <li>Set aside <b>30–45 minutes</b>. A seller who rushes you is a red flag.</li>
       <li>Never send a deposit before seeing the unit. Meet in a public, well-lit place and pay only after testing.</li>
     </ul>
-    <button class="btn primary" onclick="go('info')">Start testing →</button>
+    <div style="margin-top:18px"><button class="btn primary" onclick="go('info')">Start testing →</button></div>
   </div>
 
   <div class="card">
@@ -187,7 +317,7 @@ canvas.spark{width:100%;height:90px;background:var(--bg);border-radius:8px;borde
   <p class="lead">Full-screen solid colors and patterns. Raise brightness to max. <b>Click / Space / →</b> next, <b>←</b> back, <b>Esc</b> exit.</p>
   <div class="card">
     <div class="row">
-      <button class="btn primary" onclick="startScreen('all')">▶ Run full screen test</button>
+      <button class="btn primary" onclick="startScreen('all')">Run full screen test</button>
       <button class="btn" onclick="startScreen('black')">Black only (backlight bleed)</button>
       <button class="btn" onclick="startScreen('flash')">Stuck pixel flasher</button>
     </div>
@@ -282,11 +412,11 @@ canvas.spark{width:100%;height:90px;background:var(--bg);border-radius:8px;borde
   <div class="card">
     <h3 style="margin-top:0">Speakers</h3>
     <div class="row">
-      <button class="btn" onclick="tone(-1)">◀ Left speaker</button>
-      <button class="btn" onclick="tone(1)">Right speaker ▶</button>
+      <button class="btn" onclick="tone(-1)">Left speaker</button>
+      <button class="btn" onclick="tone(1)">Right speaker</button>
       <button class="btn" onclick="tone(0)">Both</button>
       <button class="btn" onclick="sweep()">Bass → treble sweep (rattle test)</button>
-      <button class="btn" onclick="stopAudio()">■ Stop</button>
+      <button class="btn" onclick="stopAudio()">Stop</button>
     </div>
     <p class="muted" style="font-size:.85rem">The sweep goes from deep bass to high pitch over 10 seconds. Listen for buzzing or rattles at max volume.</p>
   </div>
@@ -329,7 +459,7 @@ canvas.spark{width:100%;height:90px;background:var(--bg);border-radius:8px;borde
 <section id="s-stress" data-title="CPU & GPU stress" data-group="Automatic tests">
   <h2>CPU & GPU stress test</h2>
   <p class="lead">Loads the processor and graphics so you can hear the fans, feel the heat and catch crashes. Run each for at least 5 minutes, with the charger plugged in.</p>
-  <div class="note">⚠ It's normal for the laptop to get hot and loud. It's <b>not</b> normal for it to shut off, freeze, show colored artifacts, or for the fans to grind or rattle. For exact temperatures, run <b>HWiNFO</b> (Windows) alongside. CPU under ~95°C and GPU under ~87°C is generally OK.</div>
+  <div class="note">It's normal for the laptop to get hot and loud. It's <b>not</b> normal for it to shut off, freeze, show colored artifacts, or for the fans to grind or rattle. For exact temperatures, run <b>HWiNFO</b> (Windows) alongside. CPU under ~95°C and GPU under ~87°C is generally OK.</div>
 
   <div class="card">
     <h3 style="margin-top:0">CPU stress</h3>
@@ -549,6 +679,8 @@ try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.res)state=Object.assig
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
+const cssVar=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function toggleTheme(){const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('ulc.theme',r.dataset.theme);}catch(e){}}
 
 /* ============ BUILD MANUAL SECTIONS ============ */
 (function(){
@@ -559,7 +691,7 @@ const $=s=>document.querySelector(s);
     html+='</div>';
     if(g.id==='warranty'){
       html+='<div class="card"><h3 style="margin-top:0">Warranty check by brand</h3><div class="grid2">'+
-        WARRANTY_LINKS.map(([n,u])=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join('')+
+        WARRANTY_LINKS.map(([n,u])=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${esc(n)} <span class="muted">↗</span></a>`).join('')+
         '</div><p class="muted" style="font-size:.85rem;margin-top:10px">Brands move their pages around. If a link doesn\'t work, search "<i>brand</i> warranty check". Never enter the serial on unofficial sites.</p></div>';
     }
     html+='</section>';
@@ -569,22 +701,32 @@ const $=s=>document.querySelector(s);
 
 /* ============ CHECK ITEMS ============ */
 const TESTS=[];
+/* Number every test section (01, 02…) and add an eyebrow above its heading */
+const SEC_NUM={};let secN=0;
+document.querySelectorAll('main section').forEach(sec=>{
+  const g=sec.dataset.group;if(g==='Start'||g==='Finish')return;
+  const n=String(++secN).padStart(2,'0');SEC_NUM[sec.id]=n;
+  const h=sec.querySelector('h2');if(h)h.insertAdjacentHTML('beforebegin',`<div class="eyebrow">${n} · ${esc(g)}</div>`);
+});
+const itemCount={};
 /* A failure on any of these is usually a reason to walk away */
 const CRIT=new Set(['phy-flat','phy-liquid','sp-bios','sw-managed','sw-mac-lock','sw-bitlocker','wr-serial','wr-stolen','ram-test','cpu-stress','gpu-stress','combo-stress','pw-restart']);
 document.querySelectorAll('.check[data-test]').forEach(el=>{
   const id=el.dataset.test, sec=el.closest('section');
   TESTS.push({id,label:el.dataset.label,section:sec.id,title:sec.dataset.title,crit:CRIT.has(id)});
-  el.innerHTML=`<div class="lbl">${esc(el.dataset.label)}${CRIT.has(id)?'<span class="tag-crit" title="Failing this is usually a deal-breaker">deal-breaker</span>':''}</div>${el.dataset.how?`<div class="how">${el.dataset.how}</div>`:''}
-  <div class="res" data-id="${id}"><button data-res="pass">✓ Pass</button><button data-res="fail">✗ Fail</button><button data-res="skip">– N/A</button><input placeholder="Note (optional)" value="${esc(state.notes[id]||'')}"></div>`;
+  itemCount[sec.id]=(itemCount[sec.id]||0)+1;
+  el.innerHTML=`<div class="idx">${SEC_NUM[sec.id]||'00'}.${itemCount[sec.id]}</div><div class="body"><div class="lbl">${esc(el.dataset.label)}${CRIT.has(id)?'<span class="tag-crit" title="Failing this is usually a deal-breaker">deal-breaker</span>':''}</div>${el.dataset.how?`<div class="how">${el.dataset.how}</div>`:''}
+  <div class="res" data-id="${id}"><span class="seg"><button data-res="pass">Pass</button><button data-res="fail">Fail</button><button data-res="skip">N/A</button></span><input placeholder="Add a note" value="${esc(state.notes[id]||'')}"></div></div>`;
 });
 function paintRes(id){
   const box=document.querySelector(`.res[data-id="${id}"]`); if(!box)return;
   box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',state.res[id]===b.dataset.res));
+  box.closest('.check').dataset.state=state.res[id]||'';
 }
 TESTS.forEach(t=>paintRes(t.id));
 document.addEventListener('click',e=>{
   const b=e.target.closest('.res button'); if(b){
-    const id=b.parentElement.dataset.id;
+    const id=b.closest('.res').dataset.id;
     state.res[id]=state.res[id]===b.dataset.res?undefined:b.dataset.res;
     if(!state.res[id])delete state.res[id];
     save();paintRes(id);updateProgress();return;
@@ -607,7 +749,8 @@ function buildNav(){
     const g=s.dataset.group;
     if(g!==lastGroup){html+=`<div class="navgroup">${esc(g)}</div>`;lastGroup=g;}
     const ts=TESTS.filter(t=>t.section===s.id), done=ts.filter(t=>state.res[t.id]).length;
-    html+=`<button data-go="${s.id.slice(2)}">${esc(s.dataset.title)}${ts.length?`<span class="cnt">${done}/${ts.length}</span>`:''}</button>`;
+    const bad=ts.some(t=>state.res[t.id]==='fail'),mark=bad?'bad':done&&done===ts.length?'done':done?'part':'';
+    html+=`<button data-go="${s.id.slice(2)}"><span class="n">${SEC_NUM[s.id]||'—'}</span><span>${esc(s.dataset.title)}</span>${ts.length?`<span class="cnt">${done}/${ts.length}<i class="${mark}"></i></span>`:''}</button>`;
   });
   $('#nav').innerHTML=html;
   const cur=(location.hash||'#start').slice(1);
@@ -731,7 +874,7 @@ function toggleMotion(){
     pos=(pos+dt*c.width*0.5)%(c.width);
     x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);
     x.fillStyle='#222';for(let i=0;i<c.width;i+=40*devicePixelRatio)x.fillRect(i,0,1,c.height);
-    const s=c.height*0.45;x.fillStyle='#4f8cff';x.fillRect(pos,c.height/2-s/2,s,s);
+    const s=c.height*0.45;x.fillStyle=cssVar('--accent');x.fillRect(pos,c.height/2-s/2,s,s);
     x.fillStyle='#fff';x.font=`${14*devicePixelRatio}px system-ui`;x.fillText('TEST',pos+6*devicePixelRatio,c.height/2+5*devicePixelRatio);
     requestAnimationFrame(f);}
   requestAnimationFrame(f);
@@ -792,7 +935,7 @@ function clearPad(){pctx.clearRect(0,0,pad.width,pad.height);document.querySelec
 const okPill=p=>document.querySelector(`#padPills [data-p="${p}"]`)?.classList.add('ok');
 pad.addEventListener('pointermove',e=>{
   const r=pad.getBoundingClientRect(),x=(e.clientX-r.left)*devicePixelRatio,y=(e.clientY-r.top)*devicePixelRatio;
-  if(lastPt){pctx.strokeStyle=drawing?'#2fb36d':'#4f8cff';pctx.lineWidth=(drawing?3:1.5)*devicePixelRatio;pctx.beginPath();pctx.moveTo(lastPt[0],lastPt[1]);pctx.lineTo(x,y);pctx.stroke();}
+  if(lastPt){pctx.strokeStyle=drawing?cssVar('--pass'):cssVar('--accent');pctx.lineWidth=(drawing?3:1.5)*devicePixelRatio;pctx.beginPath();pctx.moveTo(lastPt[0],lastPt[1]);pctx.lineTo(x,y);pctx.stroke();}
   lastPt=[x,y];if(drawing)okPill('drag');
 });
 pad.addEventListener('pointerleave',()=>lastPt=null);
@@ -891,7 +1034,7 @@ function toggleCpu(){
 }
 function stopCpu(done){cpuWorkers.forEach(w=>w.terminate());cpuWorkers=[];clearInterval(cpuTick);$('#cpuBtn').textContent='Start CPU stress';if(done===true)$('#cpuStatus').textContent+=' · finished';}
 function spark(c,data){c.width=c.clientWidth*devicePixelRatio;c.height=c.clientHeight*devicePixelRatio;const x=c.getContext('2d');
-  if(data.length<2)return;const mx=Math.max(...data)*1.1||1;x.strokeStyle='#4f8cff';x.lineWidth=2*devicePixelRatio;x.beginPath();
+  if(data.length<2)return;const mx=Math.max(...data)*1.1||1;x.strokeStyle=cssVar('--accent');x.lineWidth=2*devicePixelRatio;x.beginPath();
   data.forEach((v,i)=>{const px=i/(data.length-1)*c.width,py=c.height-v/mx*c.height;i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();}
 
 /* ============ GPU STRESS ============ */
@@ -960,7 +1103,7 @@ function runRam(){
     ramWorker.terminate();ramWorker=null;$('#ramBtn').textContent='Run memory test';$('#ramBar').style.width='100%';$('#ramStatus').textContent='';
     if(!d.mb){$('#ramResult').innerHTML='<span style="color:var(--warn)">The browser wouldn\'t give this tab any memory to test. Try a smaller size.</span>';return;}
     const ok=d.errors===0;
-    $('#ramResult').innerHTML=`<b style="color:${ok?'var(--pass)':'var(--fail)'}">${ok?'✓ No errors':'✗ '+d.errors.toLocaleString()+' memory errors found'}</b> <span class="muted">· tested ${d.mb} MB${d.mb<mb?` (browser allowed ${d.mb} of ${mb} MB)`:''} · ${d.secs.toFixed(1)} s · fill speed ${Math.round(d.speed)} MB/s</span>`+
+    $('#ramResult').innerHTML=`<b style="color:${ok?'var(--pass)':'var(--fail)'}">${ok?'No errors':d.errors.toLocaleString()+' memory errors found'}</b> <span class="muted">· tested ${d.mb} MB${d.mb<mb?` (browser allowed ${d.mb} of ${mb} MB)`:''} · ${d.secs.toFixed(1)} s · fill speed ${Math.round(d.speed)} MB/s</span>`+
       (ok?'':'<div class="note">Memory errors mean faulty RAM. Expect crashes and corrupted files. Run Windows Memory Diagnostic to confirm, and don\'t buy unless the RAM is replaceable and the price reflects it.</div>');
   };
   ramWorker.onerror=e=>{$('#ramResult').textContent='Test failed: '+e.message;ramWorker?.terminate();ramWorker=null;$('#ramBtn').textContent='Run memory test';};
@@ -1024,7 +1167,7 @@ async function toggleDrain(){
     const el=(Date.now()-drain.t0)/1000,used=(drain.l0-b.level)*100;
     $('#drLevel').textContent=`${Math.round(drain.l0*100)}% → ${Math.round(b.level*100)}%`;
     $('#drTime').textContent=fmtDur(el);
-    $('#drainStatus').textContent=b.charging?'⚠ Charger is plugged in. Unplug it, then press Stop and Start again.':'Running on battery…';
+    $('#drainStatus').textContent=b.charging?'Charger is plugged in. Unplug it, then press Stop and Start again.':'Running on battery…';
     $('#drainStatus').style.color=b.charging?'var(--warn)':'';
     if(used>=1&&el>=120){const rate=used/(el/3600);$('#drRate').textContent=rate.toFixed(1)+' %/h';$('#drEst').textContent=fmtDur(100/rate*3600);}
     else{$('#drRate').textContent='waiting…';$('#drEst').textContent=isFinite(b.dischargingTime)&&b.dischargingTime>0?'~'+fmtDur(b.dischargingTime/b.level)+' (OS)':'—';}
@@ -1039,7 +1182,7 @@ function toggleSleep(){
   if(sleepIv){clearInterval(sleepIv);sleepIv=null;$('#sleepBtn').textContent='Start detector';$('#sleepStatus').textContent='';return;}
   sleepLast=Date.now();$('#sleepBtn').textContent='Stop detector';$('#sleepStatus').textContent='Watching… close the lid now.';
   sleepIv=setInterval(()=>{const now=Date.now(),gap=(now-sleepLast)/1000;sleepLast=now;
-    if(gap>8){sleepEvents.push(`${new Date(now).toLocaleTimeString()}  Paused for ${fmtDur(gap)}, then resumed ✓`);
+    if(gap>8){sleepEvents.push(`${new Date(now).toLocaleTimeString()}  Paused for ${fmtDur(gap)}, then resumed`);
       $('#sleepLog').textContent=sleepEvents.join('\n');$('#sleepStatus').textContent='Wake detected.';}
   },1000);
 }
@@ -1054,7 +1197,7 @@ function buildReport(){
   $('#repVerdict').innerHTML=`<div class="verdict ${v.cls}"><b>${v.title}</b>${v.text}</div>`;
   $('#repStats').innerHTML=`<div class="stat"><b style="color:var(--pass)">${c('pass')}</b>Passed</div><div class="stat"><b style="color:var(--fail)">${c('fail')}</b>Failed</div><div class="stat"><b>${c('skip')}</b>N/A</div><div class="stat"><b class="muted">${none}</b>Not checked</div>`;
   const fails=TESTS.filter(t=>state.res[t.id]==='fail');
-  $('#repFails').innerHTML=`<h3 style="margin-top:0">${fails.length?'⚠ Problems found':'✓ No failures marked'}</h3>`+
+  $('#repFails').innerHTML=`<h3 style="margin-top:0">${fails.length?'Problems found':'No failures marked'}</h3>`+
     (fails.length?fails.map(t=>`<div class="rep-item"><span class="st fail">FAIL</span><div>${esc(t.label)}${t.crit?'<span class="tag-crit">deal-breaker</span>':''}<div class="muted">${esc(t.title)}${state.notes[t.id]?' · '+esc(state.notes[t.id]):''}</div></div></div>`).join('')+'<p class="muted" style="margin-top:10px">Use these to negotiate the price or walk away. Swollen battery, Activation Lock, company management or a serial mismatch are usually deal-breakers.</p>':
      (none?`<p class="muted">${none} items still unchecked.</p>`:'<p class="muted">Everything checked. Looks good!</p>'));
   let html='<h3 style="margin-top:0">All checks</h3>',last='';
@@ -1064,11 +1207,11 @@ function buildReport(){
 }
 function verdict(){
   const fails=TESTS.filter(t=>state.res[t.id]==='fail'),crit=fails.filter(t=>t.crit),none=TESTS.filter(t=>!state.res[t.id]).length;
-  if(crit.length)return{cls:'bad',title:'✗ Walk away (or get a much better deal)',text:`${crit.length} deal-breaker${crit.length>1?'s':''} failed: ${crit.map(t=>esc(t.label)).join('; ')}.`};
-  if(fails.length)return{cls:'mid',title:'⚠ Negotiate',text:`${fails.length} problem${fails.length>1?'s':''} found, none of them deal-breakers. Get repair quotes and ask for that off the price.`};
+  if(crit.length)return{cls:'bad',title:'Walk away, or get a much better price',text:`${crit.length} deal-breaker${crit.length>1?'s':''} failed: ${crit.map(t=>esc(t.label)).join('; ')}.`};
+  if(fails.length)return{cls:'mid',title:'Negotiate',text:`${fails.length} problem${fails.length>1?'s':''} found, none of them deal-breakers. Get repair quotes and ask for that off the price.`};
   if(none>TESTS.length/2)return{cls:'none',title:'Not enough checked yet',text:`${none} of ${TESTS.length} items still unchecked.`};
-  if(none)return{cls:'good',title:'✓ Looking good so far',text:`No failures. ${none} item${none>1?'s':''} still unchecked.`};
-  return{cls:'good',title:'✓ Looks good',text:'Every item checked with no failures.'};
+  if(none)return{cls:'good',title:'Looking good so far',text:`No failures. ${none} item${none>1?'s':''} still unchecked.`};
+  return{cls:'good',title:'Looks good',text:'Every item checked with no failures.'};
 }
 function copyReport(){
   const m=state.meta,v=verdict();let s=`USED LAPTOP CHECK\n${[m.model,m.specs,m.price,m.seller].filter(Boolean).join(' | ')}\n${new Date().toLocaleString()}\nVERDICT: ${v.title.replace(/^[^A-Za-z]+/,'')} - ${v.text.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>')}\n`;
