@@ -30,7 +30,7 @@ A free, single-page web app for testing a second-hand laptop before you buy it. 
 - Software & locks: Windows/Office activation, edition and install date, TPM 2.0 / Secure Boot, company management (MDM), Apple Activation Lock, BitLocker
 - Warranty & papers: serial number commands, warranty lookup links for 12 brands, receipt checks
 
-**Report**: verdict, deal-breakers highlighted, pass/fail summary, problems list, print/save as PDF, copy as text.
+**Report**: verdict, deal-breakers highlighted, pass/fail summary, problems list, negotiation calculator (suggested deduction per defect, opening offer, max price, ready-to-send message), print/save as PDF, copy as text. You can mark every item, or only mark failures and let everything else count as OK.
 
 Everything runs in the browser, and results are saved in localStorage. There is no backend and no data leaves the device.
 

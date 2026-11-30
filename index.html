@@ -194,7 +194,7 @@ canvas.spark{width:100%;height:90px;background:var(--bg);border-radius:var(--rad
 .stat span.muted{display:block}
 .rep-item{display:flex;gap:14px;padding:9px 0;border-top:1px solid var(--line);font-size:.9rem}
 .rep-item .st{width:52px;flex-shrink:0;font-family:var(--mono);font-size:.7rem;font-weight:700;letter-spacing:.08em;padding-top:2px}
-.st.pass{color:var(--pass)}.st.fail{color:var(--fail)}.st.skip{color:var(--skip)}.st.none{color:var(--faint)}
+.st.ok{color:var(--pass);opacity:.55}.st.pass{color:var(--pass)}.st.fail{color:var(--fail)}.st.skip{color:var(--skip)}.st.none{color:var(--faint)}
 .verdict{border:2px solid var(--line2);border-radius:var(--radius);padding:20px 24px;margin-bottom:16px;background:var(--panel)}
 .verdict b{display:block;font-size:1.7rem;letter-spacing:-.02em;line-height:1.15;margin-bottom:6px}
 .verdict::before{display:block;font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;content:"Verdict"}
@@ -203,6 +203,31 @@ canvas.spark{width:100%;height:90px;background:var(--bg);border-radius:var(--rad
 .verdict.good{border-color:var(--pass)}.verdict.good b{color:var(--pass)}
 .log{font-family:var(--mono);font-size:.78rem;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;max-height:160px;overflow:auto;white-space:pre-wrap}
 
+/* marking mode + negotiation */
+.mode-opt{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line2);border-radius:var(--radius);cursor:pointer;font-size:.9rem;line-height:1.45}
+.mode-opt:hover{border-color:var(--text)}
+.mode-opt:has(input:checked){border-color:var(--accent);background:var(--panel2)}
+.mode-opt input{accent-color:var(--accent);margin:3px 0 0;flex-shrink:0}
+.mode-opt .muted{font-size:.84rem}
+.mode-switch{display:flex;gap:10px;align-items:center;margin:0 0 16px;font-size:.88rem;color:var(--muted);cursor:pointer}
+.mode-switch input{accent-color:var(--accent);width:16px;height:16px}
+.nrow{display:grid;grid-template-columns:1fr 170px;gap:18px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.nrow:first-child{border-top:0;padding-top:4px}
+.nrow .lbl{font-weight:600;font-size:.93rem;line-height:1.4}
+.nrow .why{color:var(--muted);font-size:.84rem;margin-top:3px}
+.nrow .why b{font-family:var(--mono);font-weight:500;font-size:.78rem;color:var(--text)}
+.nrow .warn{color:var(--warn);font-size:.82rem;margin-top:4px}
+.amt{display:flex;align-items:center;border:1px solid var(--line2);border-radius:var(--radius);background:var(--bg)}
+.amt span{font-family:var(--mono);font-size:.8rem;color:var(--muted);padding:0 0 0 10px}
+.amt input{border:0;background:transparent;color:var(--text);font-family:var(--mono);font-size:.9rem;text-align:right;padding:8px 10px;width:100%;min-width:0}
+.amt input:focus{outline:0}
+.amt:focus-within{border-color:var(--accent)}
+.nrow .walk{font-family:var(--mono);font-size:.7rem;font-weight:700;color:var(--fail);letter-spacing:.08em;text-align:right;padding-top:8px}
+.nrow .covered{font-family:var(--mono);font-size:.72rem;color:var(--faint);text-align:right;padding-top:8px}
+.ntot{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}
+.stat.hl{border-color:var(--accent);background:var(--panel2)}
+.stat.hl b{color:var(--accent)}
+textarea.field{display:block;width:100%;background:var(--bg);border:1px solid var(--line2);color:var(--text);border-radius:var(--radius);padding:10px 12px;font-family:var(--sans);min-height:170px;resize:vertical;line-height:1.5;font-size:.88rem}
 .menu-toggle{display:none}
 @media (max-width:860px){
   header{padding:0 12px;gap:12px}
@@ -214,6 +239,7 @@ canvas.spark{width:100%;height:90px;background:var(--bg);border-radius:var(--rad
   h2,.hero h2{font-size:1.9rem}
   .card{padding:18px 16px}
   .check{grid-template-columns:34px 1fr}
+  .nrow{grid-template-columns:1fr 128px;gap:10px}
   .steps{grid-template-columns:1fr}
   .steps div{border-left:0;border-top:1px solid var(--line)}
   .steps div:first-child{border-top:0}
@@ -274,6 +300,14 @@ canvas.spark{width:100%;height:90px;background:var(--bg);border-radius:var(--rad
       <label class="f">Advertised specs<input class="field meta" data-k="specs" placeholder="e.g. R7 7435HS / RTX 4060 / 16GB / 512GB / 144Hz"></label>
       <label class="f">Asking price<input class="field meta" data-k="price" placeholder="e.g. ₱55,000"></label>
       <label class="f">Seller / place / date<input class="field meta" data-k="seller" placeholder="e.g. Juan, SM mall, 30 Nov"></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">How will you mark items?</h3>
+    <div class="grid2">
+      <label class="mode-opt"><input type="radio" name="markMode" value="all" onchange="setFailsOnly(false)"><span><b>Mark everything</b><br><span class="muted">Pass, Fail or N/A on each item. Slower, but the report knows exactly what you checked.</span></span></label>
+      <label class="mode-opt"><input type="radio" name="markMode" value="fails" onchange="setFailsOnly(true)"><span><b>Only mark failures</b><br><span class="muted">Faster. Anything you don't mark counts as OK. The report still reminds you about deal-breakers you didn't mark.</span></span></label>
     </div>
   </div>
 
@@ -577,9 +611,16 @@ canvas.spark{width:100%;height:90px;background:var(--bg);border-radius:var(--rad
 <section id="s-report" data-title="Report" data-group="Finish">
   <h2>Report</h2>
   <p class="lead" id="repMeta"></p>
+  <label class="mode-switch no-print"><input type="checkbox" id="repFailsOnly" onchange="setFailsOnly(this.checked)"> I only marked failures (count everything I didn't mark as OK)</label>
   <div id="repVerdict"></div>
   <div class="card"><div class="summary-grid" id="repStats"></div></div>
   <div class="card" id="repFails"></div>
+  <div class="card" id="repNego">
+    <h3 style="margin-top:0">Negotiation calculator</h3>
+    <p class="muted" style="margin:0 0 16px;font-size:.9rem">Each failed item gets a suggested deduction: the typical repair cost, or a share of the price for problems that lower its value. Edit any amount to match a real quote.</p>
+    <div class="grid2" style="margin-bottom:6px"><label class="f">Asking price<input class="field meta" data-k="price" placeholder="e.g. ₱55,000"></label></div>
+    <div id="negoBody"></div>
+  </div>
   <div class="card" id="repAll"></div>
   <div class="row no-print">
     <button class="btn primary" onclick="window.print()">Print / Save PDF</button>
@@ -689,6 +730,9 @@ const WARRANTY_LINKS = [
 const KEY='usedLaptopChecker.v1';
 let state={res:{},notes:{},meta:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.res)state=Object.assign(state,s);}catch(e){}
+state.opts=state.opts||{};state.deduct=state.deduct||{};
+/* In fails-only mode, anything not marked counts as OK */
+const resOf=id=>state.res[id]||(state.opts.failsOnly?'ok':undefined);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
@@ -750,7 +794,10 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
   if(e.target.matches('.res input')){state.notes[e.target.parentElement.dataset.id]=e.target.value;save();}
-  if(e.target.matches('.meta')){state.meta[e.target.dataset.k]=e.target.value;save();}
+  if(e.target.matches('.meta')){const k=e.target.dataset.k;state.meta[k]=e.target.value;save();
+    document.querySelectorAll(`.meta[data-k="${k}"]`).forEach(i=>{if(i!==e.target)i.value=e.target.value;});
+    if(k==='price'&&$('#s-report').classList.contains('active'))buildNego();}
+  if(e.target.matches('.amt input')){const v=e.target.value.trim();if(v==='')delete state.deduct[e.target.dataset.id];else state.deduct[e.target.dataset.id]=Math.max(0,+v||0);save();negoTotals();}
 });
 document.querySelectorAll('.meta').forEach(i=>i.value=state.meta[i.dataset.k]||'');
 
@@ -789,7 +836,7 @@ function updateProgress(){
   const n=TESTS.length,c=k=>TESTS.filter(t=>state.res[t.id]===k).length;
   const p=c('pass'),f=c('fail'),s=c('skip');
   $('#topBar').innerHTML=`<span style="width:${p/n*100}%;background:var(--pass)"></span><span style="width:${f/n*100}%;background:var(--fail)"></span><span style="width:${s/n*100}%;background:var(--skip)"></span>`;
-  $('#topTxt').textContent=`${p+f+s}/${n} checked${f?` · ${f} failed`:''}`;
+  $('#topTxt').textContent=state.opts.failsOnly?`fails-only mode${f?` · ${f} failed`:''}`:`${p+f+s}/${n} checked${f?` · ${f} failed`:''}`;
   buildNav();
 }
 function buildStartSummary(){
@@ -1201,41 +1248,198 @@ function toggleSleep(){
 }
 
 /* ============ REPORT ============ */
-const LBL={pass:'PASS',fail:'FAIL',skip:'N/A'};
+const LBL={pass:'PASS',fail:'FAIL',skip:'N/A',ok:'OK'};
 function buildReport(){
   const m=state.meta;
   $('#repMeta').innerHTML=[m.model&&`<b>${esc(m.model)}</b>`,m.specs&&esc(m.specs),m.price&&`Price: ${esc(m.price)}`,m.seller&&esc(m.seller),new Date().toLocaleString()].filter(Boolean).join(' · ');
-  const c=k=>TESTS.filter(t=>state.res[t.id]===k).length,none=TESTS.filter(t=>!state.res[t.id]).length;
+  const c=k=>TESTS.filter(t=>resOf(t.id)===k).length,none=TESTS.filter(t=>!resOf(t.id)).length;
   const v=verdict();
   $('#repVerdict').innerHTML=`<div class="verdict ${v.cls}"><b>${v.title}</b>${v.text}</div>`;
-  $('#repStats').innerHTML=`<div class="stat"><b style="color:var(--pass)">${c('pass')}</b>Passed</div><div class="stat"><b style="color:var(--fail)">${c('fail')}</b>Failed</div><div class="stat"><b>${c('skip')}</b>N/A</div><div class="stat"><b class="muted">${none}</b>Not checked</div>`;
+  $('#repStats').innerHTML=`<div class="stat"><b style="color:var(--pass)">${c('pass')+c('ok')}</b>${state.opts.failsOnly?'OK / not failed':'Passed'}</div><div class="stat"><b style="color:var(--fail)">${c('fail')}</b>Failed</div><div class="stat"><b>${c('skip')}</b>N/A</div><div class="stat"><b class="muted">${none}</b>Not checked</div>`;
   const fails=TESTS.filter(t=>state.res[t.id]==='fail');
   $('#repFails').innerHTML=`<h3 style="margin-top:0">${fails.length?'Problems found':'No failures marked'}</h3>`+
     (fails.length?fails.map(t=>`<div class="rep-item"><span class="st fail">FAIL</span><div>${esc(t.label)}${t.crit?'<span class="tag-crit">deal-breaker</span>':''}<div class="muted">${esc(t.title)}${state.notes[t.id]?' · '+esc(state.notes[t.id]):''}</div></div></div>`).join('')+'<p class="muted" style="margin-top:10px">Use these to negotiate the price or walk away. Swollen battery, Activation Lock, company management or a serial mismatch are usually deal-breakers.</p>':
-     (none?`<p class="muted">${none} items still unchecked.</p>`:'<p class="muted">Everything checked. Looks good!</p>'));
+     (state.opts.failsOnly?'<p class="muted">Nothing marked as failed.</p>':none?`<p class="muted">${none} items still unchecked.</p>`:'<p class="muted">Everything checked. Looks good!</p>'));
+  $('#repNego').style.display=TESTS.some(t=>state.res[t.id]==='fail')?'':'none';buildNego();
   let html='<h3 style="margin-top:0">All checks</h3>',last='';
   TESTS.forEach(t=>{if(t.title!==last){html+=`<h3>${esc(t.title)}</h3>`;last=t.title;}
-    const s=state.res[t.id]||'none';html+=`<div class="rep-item"><span class="st ${s}">${LBL[s]||'—'}</span><div>${esc(t.label)}${state.notes[t.id]?`<div class="muted">${esc(state.notes[t.id])}</div>`:''}</div></div>`;});
+    const s=resOf(t.id)||'none';html+=`<div class="rep-item"><span class="st ${s}">${LBL[s]||'—'}</span><div>${esc(t.label)}${state.notes[t.id]?`<div class="muted">${esc(state.notes[t.id])}</div>`:''}</div></div>`;});
   $('#repAll').innerHTML=html;
 }
 function verdict(){
-  const fails=TESTS.filter(t=>state.res[t.id]==='fail'),crit=fails.filter(t=>t.crit),none=TESTS.filter(t=>!state.res[t.id]).length;
-  if(crit.length)return{cls:'bad',title:'Walk away, or get a much better price',text:`${crit.length} deal-breaker${crit.length>1?'s':''} failed: ${crit.map(t=>esc(t.label)).join('; ')}.`};
-  if(fails.length)return{cls:'mid',title:'Negotiate',text:`${fails.length} problem${fails.length>1?'s':''} found, none of them deal-breakers. Get repair quotes and ask for that off the price.`};
+  const fo=state.opts.failsOnly,fails=TESTS.filter(t=>state.res[t.id]==='fail'),crit=fails.filter(t=>t.crit),none=TESTS.filter(t=>!state.res[t.id]).length;
+  const unmarkedCrit=TESTS.filter(t=>t.crit&&!state.res[t.id]);
+  const remind=fo&&unmarkedCrit.length?`<div class="muted" style="font-size:.86rem;margin-top:10px">You're in fails-only mode, so unmarked items count as OK. Before paying, make sure you really checked these deal-breakers: ${unmarkedCrit.map(t=>esc(t.label)).join('; ')}.</div>`:'';
+  if(crit.length)return{cls:'bad',title:'Walk away, or get a much better price',text:`${crit.length} deal-breaker${crit.length>1?'s':''} failed: ${crit.map(t=>esc(t.label)).join('; ')}.`+remind};
+  if(fails.length)return{cls:'mid',title:'Negotiate',text:`${fails.length} problem${fails.length>1?'s':''} found, none of them deal-breakers. Use the negotiation calculator below.`+remind};
+  if(fo)return{cls:'good',title:'Looks good',text:'Nothing marked as failed.'+remind};
   if(none>TESTS.length/2)return{cls:'none',title:'Not enough checked yet',text:`${none} of ${TESTS.length} items still unchecked.`};
   if(none)return{cls:'good',title:'Looking good so far',text:`No failures. ${none} item${none>1?'s':''} still unchecked.`};
   return{cls:'good',title:'Looks good',text:'Every item checked with no failures.'};
 }
 function copyReport(){
   const m=state.meta,v=verdict();let s=`USED LAPTOP CHECK\n${[m.model,m.specs,m.price,m.seller].filter(Boolean).join(' | ')}\n${new Date().toLocaleString()}\nVERDICT: ${v.title.replace(/^[^A-Za-z]+/,'')} - ${v.text.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>')}\n`;
-  let last='';TESTS.forEach(t=>{if(t.title!==last){s+=`\n[${t.title}]\n`;last=t.title;}s+=`${(LBL[state.res[t.id]]||'----').padEnd(4)}  ${t.label}${state.notes[t.id]?' — '+state.notes[t.id]:''}\n`;});
+  let last='';TESTS.forEach(t=>{if(t.title!==last){s+=`\n[${t.title}]\n`;last=t.title;}s+=`${(LBL[resOf(t.id)]||'----').padEnd(4)}  ${t.label}${state.notes[t.id]?' — '+state.notes[t.id]:''}\n`;});
+  const n=negoCalc();if(n.rows.length&&n.price)s+=`\nNEGOTIATION\nAsking ${money(n.price)} · deductions ${money(n.total)} · open at ${money(n.open)} · pay no more than ${money(n.offer)}\n`;
   navigator.clipboard?.writeText(s).then(()=>alertBtn('Copied!'));
 }
-function alertBtn(msg){const b=[...document.querySelectorAll('#s-report .btn')][1];const o=b.textContent;b.textContent=msg;setTimeout(()=>b.textContent=o,1200);}
+function alertBtn(msg){const b=[...document.querySelectorAll('#s-report .row .btn')][1];const o=b.textContent;b.textContent=msg;setTimeout(()=>b.textContent=o,1200);}
 function resetAll(){if(!confirm('Clear all results, notes and laptop details?'))return;state={res:{},notes:{},meta:{}};save();location.hash='start';location.reload();}
 
+/* ============ MARKING MODE ============ */
+function syncMode(){
+  const fo=!!state.opts.failsOnly;
+  document.querySelectorAll('input[name=markMode]').forEach(r=>r.checked=(r.value==='fails')===fo);
+  const cb=$('#repFailsOnly');if(cb)cb.checked=fo;
+}
+function setFailsOnly(on){
+  state.opts.failsOnly=!!on;save();syncMode();updateProgress();
+  if($('#s-report').classList.contains('active'))buildReport();
+}
+
+/* ============ NEGOTIATION CALCULATOR ============ */
+/* Typical Philippine repair-shop prices in ₱ [label, low, high]. Rough guides only; every amount is editable. */
+const COST={
+  battery:['Battery replacement',2500,5500],
+  panel:['Screen panel replacement',4500,10000],
+  touchpanel:['Touchscreen panel replacement',6000,14000],
+  lcdcable:['Display cable replacement',800,2000],
+  keyboard:['Keyboard replacement',1500,4000],
+  touchpad:['Touchpad replacement',1500,4000],
+  speakers:['Speaker replacement',800,2500],
+  mic:['Microphone repair',500,1500],
+  jack:['Audio jack repair',500,2000],
+  webcam:['Webcam replacement',800,2500],
+  shutter:['Camera shutter repair',300,1000],
+  bio:['Fingerprint / IR camera repair',1000,3000],
+  thermal:['Cleaning + new thermal paste',800,2000],
+  fan:['Fan replacement',800,2500],
+  hinge:['Hinge repair',1500,5000],
+  body:['Case / cover part replacement',1000,4000],
+  screws:['Replacement screws / rubber feet',100,500],
+  clean:['Dust cleaning',500,1200],
+  charger:['Original charger',1500,4500],
+  ram:['RAM stick',1500,4000],
+  ssd:['SSD replacement',1800,4000],
+  usb:['USB port repair',500,2000],
+  usbc:['USB-C port repair',1000,3500],
+  hdmi:['HDMI port repair',800,2500],
+  lan:['Ethernet port repair',500,1500],
+  sd:['SD card reader repair',500,1500],
+  wifi:['Wi-Fi / Bluetooth card',600,1800],
+  dcjack:['Charging (DC) jack repair',500,2000],
+  chargeic:['Charging circuit repair',800,3000],
+  windows:['Windows license',1500,7500],
+  office:['Office license',1500,4000],
+  bios:['BIOS password removal at a shop',1000,3000],
+  reinstall:['Clean Windows reinstall',300,800],
+};
+/* Per item: g = repair cost group (charged once per group), p = % of asking price, walk = can't be fixed with a discount, z = no deduction */
+const DEDUCT={
+  'info-match':{p:10,why:'Specs don\'t match the ad'},'info-charging':{g:'chargeic'},
+  'disp-dead':{p:5,why:'Dead or stuck pixels'},'disp-bleed':{p:3,why:'Backlight bleed'},'disp-uniform':{p:5,why:'Uneven screen, lines or marks'},
+  'disp-gradient':{p:2,why:'Color banding'},'disp-bright':{p:4,why:'Brightness or flicker problem'},'disp-flex':{g:'lcdcable'},
+  'disp-angles':{p:3,why:'Poor viewing angles, possibly a replaced panel'},
+  'hz-match':{g:'panel',note:'A lower-Hz screen than advertised usually means a cheaper replacement panel.'},'hz-motion':{p:2,why:'Ghosting or stutter'},
+  'kb-all':{g:'keyboard'},'kb-rollover':{g:'keyboard'},'kb-fn':{p:1,why:'Fn shortcuts not working',note:'Often just a missing driver or the brand\'s app (e.g. MyASUS / Armoury Crate). Check that first.'},'kb-backlight':{g:'keyboard'},
+  'tp-track':{g:'touchpad'},'tp-click':{g:'touchpad'},'tp-gesture':{g:'touchpad',note:'Gestures can also be a driver problem.'},'touchscreen':{g:'touchpanel'},
+  'spk-lr':{g:'speakers'},'spk-rattle':{g:'speakers'},'mic':{g:'mic'},'jack':{g:'jack'},
+  'cam':{g:'webcam'},'cam-shutter':{g:'shutter'},'biometric':{g:'bio'},
+  'cpu-stress':{g:'thermal',note:'If it crashed or shut down (not just slowed), it may be a motherboard or power fault, which costs far more.'},
+  'gpu-stress':{walk:'Artifacts or crashes under GPU load usually mean a failing GPU or VRAM. Fixing that costs a big part of the laptop\'s value.'},
+  'combo-stress':{g:'thermal',note:'Shutting off under full load can also mean a weak battery or charger.'},
+  'fans':{g:'fan'},
+  'ram-test':{g:'ram',note:'If the RAM is soldered to the board it can\'t be swapped cheaply: walk away.'},'disk-test':{g:'ssd'},
+  'pw-drain':{g:'battery'},'pw-sleep':{p:2,why:'Sleep / wake problem'},'pw-restart':{p:8,why:'Boot or shutdown problems',note:'Could be software (fixable with a reinstall) or a failing drive or board.'},
+  'phy-body':{g:'body'},'phy-screws':{g:'screws'},'phy-hinge':{g:'hinge'},
+  'phy-flat':{g:'battery',note:'Swollen battery: fire risk, and it may have already bent the case or touchpad. Don\'t use it until it\'s replaced.'},
+  'phy-liquid':{walk:'Liquid damage keeps corroding the board over time. No discount really covers it.'},
+  'phy-screen':{p:3,why:'Scratches or keyboard marks on the screen'},'phy-wear':{p:5,why:'More worn than the seller claimed'},'phy-flex':{p:2,why:'Weak lid or keyboard deck'},
+  'phy-vents':{g:'clean'},'phy-charger':{g:'charger'},
+  'op-ask':{z:'Not a defect by itself.'},'op-screws':{g:'screws'},'op-seams':{p:2,why:'Pry damage on the case'},'op-feet':{g:'screws'},
+  'op-label':{p:3,why:'Label tampered with'},'op-board':{p:15,why:'Replaced motherboard, likely no warranty'},
+  'op-ram':{z:'A working RAM upgrade isn\'t a defect.'},'op-ssd':{z:'A swapped SSD is fine if its health is good. Check SSD health.'},
+  'op-battery':{p:3,why:'Aftermarket battery'},'op-screen':{p:5,why:'Replaced screen'},
+  'op-inside':{p:10,why:'Signs of repair inside',note:'Corrosion means liquid damage: walk away.'},
+  'sp-cpu':{p:15,why:'Different CPU than advertised'},'sp-ram':{g:'ram',note:'Less RAM than advertised.'},'sp-gpu':{p:20,why:'Different GPU than advertised'},
+  'sp-storage':{g:'ssd',note:'Less storage than advertised.'},'sp-ssd':{g:'ssd'},'sp-temps':{g:'thermal'},'sp-drivers':{g:'reinstall'},
+  'sp-diag':{p:5,why:'Hardware diagnostics failed',note:'Find out which part failed and use that repair cost instead.'},
+  'sp-crashes':{p:5,why:'History of crashes or blue screens'},'sp-bios':{g:'bios'},
+  'bat-health':{g:'battery'},'bat-cycles':{g:'battery'},'bat-unplug':{g:'battery'},'bat-charge':{g:'chargeic'},'bat-usbc':{p:2,why:'USB-C charging doesn\'t work'},
+  'pt-usba':{g:'usb'},'pt-usbc':{g:'usbc'},'pt-hdmi':{g:'hdmi'},'pt-lan':{g:'lan'},'pt-sd':{g:'sd'},'pt-wifi':{g:'wifi'},'pt-bt':{g:'wifi'},'pt-dcjack':{g:'dcjack'},
+  'sw-activation':{g:'windows'},'sw-office':{g:'office'},
+  'sw-managed':{walk:'A company-managed laptop can be locked or wiped remotely by its owner.'},
+  'sw-account':{z:'The seller must sign out before you pay. Don\'t accept a discount instead.'},
+  'sw-mac-lock':{walk:'An Activation-Locked Mac is unusable without the owner\'s Apple ID.'},
+  'sw-bitlocker':{g:'reinstall',note:'Make the seller turn it off, or you\'ll have to wipe the drive.'},
+  'sw-install':{p:2,why:'Windows edition or install doesn\'t match'},'sw-tpm':{z:'Usually just a BIOS setting.'},'sw-junk':{g:'reinstall'},
+  'wr-serial':{walk:'Serial mismatch: possibly stolen or built from swapped parts.'},
+  'wr-online':{p:5,why:'Less (or no) warranty than claimed'},'wr-receipt':{p:5,why:'No proof of purchase'},'wr-transfer':{p:3,why:'Warranty isn\'t transferable'},
+  'wr-box':{p:2,why:'Missing box or accessories'},'wr-stolen':{walk:'Possibly stolen. Don\'t buy, at any price.'},
+};
+function parsePrice(v){v=String(v||'').trim();if(!v)return 0;const n=parseFloat(v.replace(/[^\d.]/g,''));if(!isFinite(n))return 0;return /\dk\b|\d\s*k$/i.test(v)?n*1000:n;}
+function curSym(){const m=String(state.meta.price||'').match(/[^\d\s.,<>&"']+/);return m&&!/^k$/i.test(m[0])?m[0]:'₱';}
+function money(n){const c=curSym();return (c.length>1?c+' ':c)+Math.round(n).toLocaleString();}
+function roundStep(price){if(!price)return 100;return Math.pow(10,Math.max(0,Math.floor(Math.log10(price))-2))*5;}
+function negoCalc(){
+  const price=parsePrice(state.meta.price),step=roundStep(price),seen={},rows=[];
+  TESTS.filter(t=>state.res[t.id]==='fail').forEach(t=>{
+    const r=DEDUCT[t.id]||{p:3,why:'Defect'};let sug=0,kind='',reason='';
+    if(r.walk){kind='walk';reason=r.walk;}
+    else if(r.z){kind='zero';reason=r.z;}
+    else if(r.g){const c=COST[r.g];
+      if(seen[r.g]){kind='covered';reason=`Same fix as "${seen[r.g]}" above.`;}
+      else{seen[r.g]=t.label;kind='cost';reason=`${c[0]}: about <b>${money(c[1])}–${money(c[2]).replace(/^[^\d]+/,'')}</b>`;sug=Math.round((c[1]+c[2])/2/100)*100;}}
+    else{kind='pct';reason=`${esc(r.why)}: <b>${r.p}% of the price</b>`;sug=price?Math.round(price*r.p/100/step)*step:0;}
+    const amt=(kind==='cost'||kind==='pct')?(state.deduct[t.id]??sug):0;
+    rows.push({t,r,kind,reason,sug,amt,group:r.g&&COST[r.g]?COST[r.g][0]:''});
+  });
+  const total=rows.reduce((a,x)=>a+x.amt,0),walks=rows.filter(x=>x.kind==='walk');
+  const offer=Math.max(0,Math.floor((price-total)/step)*step);
+  const open=Math.max(0,Math.floor((price-total*1.4)/step)*step);
+  return {price,step,rows,total,walks,offer,open};
+}
+function buildNego(){
+  const n=negoCalc(),box=$('#negoBody');if(!box)return;
+  if(!n.rows.length){box.innerHTML='';return;}
+  const c=curSym();
+  box.innerHTML='<div>'+n.rows.map(x=>`<div class="nrow"><div><div class="lbl">${esc(x.t.label)}${x.t.crit?'<span class="tag-crit">deal-breaker</span>':''}</div>`+
+    `<div class="why">${x.kind==='walk'||x.kind==='zero'?esc(x.reason):x.reason}</div>${x.r.note?`<div class="warn">${esc(x.r.note)}</div>`:''}</div>`+
+    (x.kind==='walk'?'<div class="walk">WALK AWAY</div>':x.kind==='covered'?'<div class="covered">counted above</div>':x.kind==='zero'?'<div class="covered">no deduction</div>':
+     `<div><label class="amt"><span>${esc(c)}</span><input type="number" min="0" step="${n.step}" inputmode="numeric" data-id="${x.t.id}" value="${x.amt||''}" placeholder="${x.kind==='pct'&&!n.price?'enter price':'0'}" aria-label="Deduction for ${esc(x.t.label)}"></label></div>`)+
+    '</div>').join('')+'</div>'+
+    `<div class="row no-print" style="margin-top:8px"><button class="btn" onclick="state.deduct={};save();buildNego()">Reset to suggested amounts</button><span class="muted" style="font-size:.8rem">Repair prices are typical Philippine shop rates in ₱. They vary by model and shop, so get a real quote if it's a big one.</span></div>`+
+    '<div id="negoTotals"></div>';
+  negoTotals();
+}
+function negoTotals(){
+  const n=negoCalc(),el=$('#negoTotals');if(!el)return;
+  const walk=n.walks.length?`<div class="note" style="border-left-color:var(--fail);background:var(--fail-bg)"><b>${n.walks.length} problem${n.walks.length>1?'s':''} can't be fixed with a discount:</b> ${n.walks.map(x=>esc(x.t.label)).join('; ')}. The advice is to walk away. If you still buy, treat the offer below as the most you'd pay.</div>`:'';
+  if(!n.price){el.innerHTML=walk+`<div class="tip">Enter the asking price above to see a suggested offer. Total repair costs so far: <b>${money(n.total)}</b>.</div>`;return;}
+  const pct=Math.round(n.total/n.price*100);
+  el.innerHTML=walk+`<div class="ntot">
+    <div class="stat">Asking price<b>${money(n.price)}</b></div>
+    <div class="stat">Total deductions<b style="color:var(--fail)">−${money(n.total).replace(/^[^\d]+/,'')}</b><span class="muted" style="text-transform:none;letter-spacing:0">${pct}% of the price</span></div>
+    <div class="stat">Open with<b>${money(n.open)}</b><span class="muted" style="text-transform:none;letter-spacing:0">start low, leave room</span></div>
+    <div class="stat hl">Pay no more than<b>${money(n.offer)}</b><span class="muted" style="text-transform:none;letter-spacing:0">asking − deductions</span></div>
+  </div>
+  <h3>What to say</h3>
+  <textarea class="field" id="negoScript" readonly>${esc(negoScript(n))}</textarea>
+  <div class="row no-print" style="margin-top:8px"><button class="btn" onclick="navigator.clipboard?.writeText($('#negoScript').value).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy message',1200)})">Copy message</button></div>`+
+  (pct>=40?'<div class="note">The deductions are over 40% of the asking price. At that point it\'s usually better to look for another unit.</div>':'');
+}
+function negoScript(n){
+  const lines=[],done={};
+  n.rows.forEach(x=>{
+    if(x.kind==='cost'){done[x.r.g]=1;lines.push(`- ${COST[x.r.g][0]} needed (about ${money(x.amt)})`);}
+    else if(x.kind==='pct'&&x.amt)lines.push(`- ${x.r.why}`);
+    else if(x.kind==='walk')lines.push(`- ${x.t.label}: FAILED`);
+  });
+  return `Hi! Thanks for letting me check the laptop. I found a few issues:\n${lines.join('\n')}\n\nFixing these would cost me around ${money(n.total)}. Would you accept ${money(n.open)}? I can pay right away.\n\n(If they counter: don't go above ${money(n.offer)}.)`;
+}
+
 /* ============ INIT ============ */
-updateProgress();showFromHash();
+syncMode();updateProgress();showFromHash();
 </script>
 </body>
 </html>
