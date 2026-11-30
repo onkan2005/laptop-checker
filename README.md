@@ -6,7 +6,7 @@ A free, single-page web app for testing a second-hand laptop before you buy it. 
 
 **Automatic / interactive tests**
 - System info: OS, CPU threads, GPU name, screen resolution, HDR, touch, live battery level/charging
-- Fake or renamed parts: reads the GPU's hardware ID and names the real chip from a built-in GPU list, then flags it if Windows' name or the ad claims a different GPU; compares and the CPU thread count with the advertised CPU, plus BIOS, CPU-Z/GPU-Z, Device Manager ID, startup-rename and fake-SSD checks
+- Fake or renamed parts: reads the GPU's hardware ID and names the real chip from a built-in GPU list, then flags it if Windows' name or the ad claims a different GPU; also compares the CPU thread count with the advertised CPU, plus BIOS, CPU-Z/GPU-Z, Device Manager ID, startup-rename and fake-SSD checks
 - Screen test: full-screen colors, backlight bleed, gradients, checkerboard, stuck-pixel flasher, lid-flex flicker, viewing angles
 - Refresh rate: measures the real Hz, plus a motion smoothness test
 - Keyboard: on-screen layout that lights up each key, key rollover (how many keys register at once) and key chatter (double-firing) detection
