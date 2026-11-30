@@ -6,7 +6,7 @@ A free, single-page web app for testing a second-hand laptop before you buy it. 
 
 **Automatic / interactive tests**
 - System info: OS, CPU threads, GPU name, screen resolution, HDR, touch, live battery level/charging
-- Fake or renamed parts: compares the GPU name with its hardware maker and device ID (with a PCI database lookup) and the CPU thread count with the advertised CPU, plus BIOS, CPU-Z/GPU-Z, Device Manager ID, startup-rename and fake-SSD checks
+- Fake or renamed parts: reads the GPU's hardware ID and names the real chip from a built-in GPU list, then flags it if Windows' name or the ad claims a different GPU; compares and the CPU thread count with the advertised CPU, plus BIOS, CPU-Z/GPU-Z, Device Manager ID, startup-rename and fake-SSD checks
 - Screen test: full-screen colors, backlight bleed, gradients, checkerboard, stuck-pixel flasher, lid-flex flicker, viewing angles
 - Refresh rate: measures the real Hz, plus a motion smoothness test
 - Keyboard: on-screen layout that lights up each key, key rollover (how many keys register at once) and key chatter (double-firing) detection
@@ -53,3 +53,6 @@ Just open `index.html`. Camera, mic and the drive test need `https://` or `local
 
 ## Browser support
 Chrome or Edge is recommended. Firefox and Safari work, but they don't show the battery readout (so no drain test), may hide the GPU name, and don't list speakers.
+
+## GPU ID data
+`gpu-ids.js` holds the NVIDIA, AMD and Intel graphics entries from [The PCI ID Repository](https://pci-ids.ucw.cz/), used under its GPL-2.0-or-later / BSD-3-Clause license. To refresh it, download `https://pci-ids.ucw.cz/v2.2/pci.ids` and run `python tools/build_gpu_ids.py pci.ids gpu-ids.js`.

@@ -265,6 +265,7 @@ textarea.field{display:block;width:100%;background:var(--bg);border:1px solid va
 </style>
 </head>
 <body>
+<script src="gpu-ids.js"></script>
 
 <header>
   <button class="btn icon-btn menu-toggle" aria-label="Menu" onclick="document.querySelector('nav').classList.toggle('open')"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5"/></svg></button>
@@ -372,8 +373,9 @@ textarea.field{display:block;width:100%;background:var(--bg);border:1px solid va
 
   <div class="card">
     <h3 style="margin-top:0">GPU: name vs hardware ID</h3>
+    <div class="grid2" style="margin-bottom:14px"><label class="f">Advertised GPU<input class="field meta" data-k="fkGpuAd" placeholder="e.g. RTX 4060"></label></div>
     <div id="fkGpu" class="muted">Reading…</div>
-    <p class="muted" style="font-size:.85rem;margin-bottom:0">The <b>name</b> comes from the driver and can be edited. The <b>maker</b> and <b>device ID</b> come from the chip itself. Look the ID up in the PCI database: it should list the same GPU as the name, usually with "Mobile" or "Max-Q" for laptops (e.g. "GeForce RTX 4060 Max-Q / Mobile"). Chrome usually shows only the GPU it's currently using. On laptops with two GPUs, check the other one with the Device Manager command below.</p>
+    <p class="muted" style="font-size:.85rem;margin-bottom:0">The <b>hardware ID</b> comes from the chip itself, and the checker turns it into the official model name using a built-in copy of the <a href="https://pci-ids.ucw.cz/" target="_blank" rel="noopener">PCI ID database</a>. Renaming tricks (editing the driver name, or adding a <code>FriendlyName</code> in the registry so Task Manager shows a different GPU) only change names, never this ID. Some of those tricks don't even change the name the browser sees, so <b>always compare the chip's name with the ad</b> using the field above, and with what Task Manager shows. "Mobile" or "Max-Q" in the official name is normal for laptops. Chrome usually checks only the GPU it's using right now; on laptops with two GPUs, check the other one with the Device Manager command below.</p>
   </div>
 
   <div class="card">
@@ -390,7 +392,7 @@ textarea.field{display:block;width:100%;background:var(--bg);border:1px solid va
   <div class="card">
     <div class="check" data-test="fk-gpu-auto" data-label="GPU hardware ID matches the GPU name and the ad (automatic check above)"></div>
     <div class="check" data-test="fk-threads" data-label="Thread count matches the advertised CPU (automatic check above)"></div>
-    <div class="check" data-test="fk-gpu-id" data-label="Device Manager hardware IDs match the advertised GPU (checks both GPUs)" data-how="PowerShell: <code class=&quot;cmd&quot;>Get-PnpDevice -Class Display | Format-Table FriendlyName,InstanceId -AutoSize</code><br>FriendlyName is the editable name. In InstanceId, the part after <b>VEN_</b> is the maker (10DE = NVIDIA, 1002 = AMD, 8086 = Intel) and the part after <b>DEV_</b> is the model. Look up the pair at <a href=&quot;https://pci-ids.ucw.cz/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>pci-ids.ucw.cz</a>. It should name the same GPU."></div>
+    <div class="check" data-test="fk-gpu-id" data-label="Device Manager hardware IDs match the advertised GPU (checks both GPUs)" data-how="PowerShell: <code class=&quot;cmd&quot;>Get-PnpDevice -Class Display | Format-Table FriendlyName,InstanceId -AutoSize</code><br>FriendlyName is the editable name. In InstanceId, the part after <b>VEN_</b> is the maker (10DE = NVIDIA, 1002 = AMD, 8086 = Intel) and the part after <b>DEV_</b> is the model. Look up the pair at <a href=&quot;https://pci-ids.ucw.cz/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>pci-ids.ucw.cz</a>. It should name the same GPU. A registry rename (a FriendlyName added under HKLM\SYSTEM\ControlSet001\Enum) changes the FriendlyName column and Task Manager, but not the VEN/DEV numbers."></div>
     <div class="check" data-test="fk-bios-cpu" data-label="BIOS shows the same CPU and RAM as the ad" data-how="Restart and tap the BIOS key (<b>ASUS: F2</b>; others F2 / Del / F10 / F1). On ASUS the EZ Mode main page lists the CPU and total memory. The BIOS reads the name from the chip before Windows starts, so a Windows rename can't change it."></div>
     <div class="check" data-test="fk-cpuz" data-label="CPU-Z and GPU-Z agree with the ad" data-how="Download them yourself, only from <b>cpuid.com</b> (CPU-Z) and <b>techpowerup.com</b> (GPU-Z). Never run tools the seller hands you. CPU-Z: CPU tab → Name and Specification. GPU-Z reads the GPU's ID and shows a warning if it detects a fake."></div>
     <div class="check" data-test="fk-cpu-reg" data-label="No startup trick rewriting the CPU name" data-how="The common scam rewrites Windows' CPU name on every startup. Compare what Windows stores:<br><code class=&quot;cmd&quot;>reg query &quot;HKLM\HARDWARE\DESCRIPTION\System\CentralProcessor\0&quot; /v ProcessorNameString</code><br>with the name in CPU-Z or the BIOS. If they differ, the name is being faked. To find the culprit (PowerShell): <code class=&quot;cmd&quot;>Get-ScheduledTask | Where-Object { ($_.Actions | Out-String) -match 'ProcessorNameString|CentralProcessor|\.reg|\.bat' } | Format-Table TaskName,TaskPath</code> Also press Win+R, type <code class=&quot;cmd&quot;>shell:startup</code>, and look for odd .bat or .reg files."></div>
@@ -852,7 +854,7 @@ document.addEventListener('input',e=>{
   if(e.target.matches('.meta')){const k=e.target.dataset.k;state.meta[k]=e.target.value;save();
     document.querySelectorAll(`.meta[data-k="${k}"]`).forEach(i=>{if(i!==e.target)i.value=e.target.value;});
     if(k==='price'&&$('#s-report').classList.contains('active'))buildNego();
-    if(k.startsWith('fk'))fkCompare();}
+    if(k==='fkGpuAd')renderFakeGpu();else if(k.startsWith('fk'))fkCompare();}
   if(e.target.matches('.amt input')){const v=e.target.value.trim();if(v==='')delete state.deduct[e.target.dataset.id];else state.deduct[e.target.dataset.id]=Math.max(0,+v||0);save();negoTotals();}
 });
 document.querySelectorAll('.meta').forEach(i=>i.value=state.meta[i.dataset.k]||'');
@@ -954,22 +956,55 @@ function parseGpu(r){
   const nb=/geforce|rtx|gtx|quadro|nvidia/i.test(name)?'nvidia':/radeon|\bamd\b|\bati\b/i.test(name)?'amd':/intel|iris|uhd|\barc\b/i.test(name)?'intel':null;
   return{raw:r,maker,name,dev,ven:mk?PCI_VEN[mk]:null,mismatch:!!(nb&&mk&&mk!=='microsoft'&&nb!==mk)};
 }
+/* Official name for a hardware ID, from the bundled PCI ID list (gpu-ids.js) */
+function gpuDbName(ven,dev){const d=window.GPU_IDS&&window.GPU_IDS[(ven||'').toLowerCase()];return d?d[(dev||'').toLowerCase()]||null:null;}
+/* The part of a name that identifies the model: numbers (1660, 4060, 680M, T1000) and variant words.
+   Words like Iris / UHD / Xe are ignored: Intel reports the same chip as "UHD" or "Iris Xe" depending on RAM setup. */
+const GPU_VARIANTS=new Set(['super','ti','xt','xtx']);
+function gpuKey(name){
+  const s=String(name||'').toLowerCase().replace(/\((tm|r)\)|™|®/g,' ').replace(/\bmx\s+(\d)/g,'mx$1').replace(/[\[\](),\/]/g,' ');
+  return [...new Set(s.split(/\s+/).filter(w=>w&&!/^(\d+(gb|g|w|hz|mhz|bit)|g?ddr\d.*|gddr.*)$/.test(w)&&(/\d/.test(w)||GPU_VARIANTS.has(w))))];
+}
+/* match: every model token of the claimed name appears in the official name. generic: the claimed name has no model number. */
+function gpuCompare(claimed,official){
+  const k=gpuKey(claimed);if(!k.length)return'generic';
+  const off=new Set(String(official).toLowerCase().replace(/\bmx\s+(\d)/g,'mx$1').replace(/[\[\](),\/]/g,' ').split(/\s+/));
+  return k.every(t=>off.has(t))?'match':'mismatch';
+}
+let fkGpuCache=null;
 function gpuCard(g,label){
   if(!g.dev)return `<div class="tip">${label?`<b>${esc(label)}:</b> `:''}This browser doesn't show the GPU's hardware ID (only Chrome or Edge on Windows do). Reported: <code>${esc(g.raw||'unknown')}</code>. Use the Device Manager check below.</div>`;
   const pci=g.ven?`https://pci-ids.ucw.cz/read/PC/${g.ven.toLowerCase()}/${g.dev.toLowerCase()}`:'';
-  return `<div style="margin-bottom:12px">${label?`<h3 style="margin:0 0 8px">${esc(label)}</h3>`:''}<table class="kv">
-    <tr><td>Name (from driver, editable)</td><td>${esc(g.name)}</td></tr>
-    <tr><td>Maker (from hardware)</td><td>${esc(g.maker)}${g.ven?` <span class="muted">vendor ID ${g.ven}</span>`:''}</td></tr>
-    <tr><td>Device ID (from hardware)</td><td>0x${g.dev}${pci?` &nbsp;<a href="${pci}" target="_blank" rel="noopener">look it up ↗</a>`:''}</td></tr>
-    <tr><td>Result</td><td>${g.mismatch?'<b style="color:var(--fail)">MISMATCH: the name claims a different maker than the hardware. The GPU has been renamed.</b>':'<span style="color:var(--pass)">Maker matches the name.</span> <span class="muted">Now open "look it up" and confirm the model is the same as the name and the ad.</span>'}</td></tr>
+  const official=gpuDbName(g.ven,g.dev),ad=(state.meta.fkGpuAd||'').trim();
+  const ok=t=>`<span style="color:var(--pass)">✓ ${t}</span>`,bad=t=>`<b style="color:var(--fail)">✗ ${t}</b>`,meh=t=>`<span class="muted">${t}</span>`;
+  const shortName=official?(official.match(/\[([^\]]+)\]/)||[,official])[1]:'';
+  let rName,rAd,fail=g.mismatch;
+  if(g.mismatch)rName=bad('The name claims a different maker than the chip. This GPU has been renamed.');
+  else if(!official)rName=meh(`This ID isn't in the built-in list (version ${esc(window.GPU_IDS_VERSION||'?')}), probably a very new GPU. Use "look it up" to check by hand.`);
+  else{const c=gpuCompare(g.name,official);
+    if(c==='mismatch'){fail=true;rName=bad(`Windows calls it "${esc(g.name)}" but the chip is a ${esc(shortName)}. This GPU has been renamed.`);}
+    else rName=c==='match'?ok('The name Windows gives matches the chip.'):meh('Windows uses a generic name (normal for built-in graphics), so only the maker could be compared.');}
+  if(!official)rAd='';
+  else if(!ad)rAd=meh('Type the advertised GPU above to compare it with the chip.');
+  else{const c=gpuCompare(ad,official);
+    if(c==='mismatch'){fail=true;rAd=bad(`The ad says "${esc(ad)}" but the chip is a ${esc(shortName)}. Not the GPU you were promised.`);}
+    else rAd=c==='match'?ok(`Matches the ad ("${esc(ad)}").`):meh('The advertised GPU has no model number to compare.');}
+  return `<div style="margin-bottom:12px">${label?`<h3 style="margin:0 0 8px">${esc(label)}</h3>`:''}
+  ${official?`<div class="verdict ${fail?'bad':'good'}" style="margin-bottom:12px"><b>${fail?'Renamed or not as advertised':'Chip is a '+esc(shortName)}</b>${fail?'The hardware ID shows a different GPU than claimed.':'Confirmed from the GPU\'s hardware ID, which renaming can\'t change.'}</div>`:''}
+  <table class="kv">
+    <tr><td>Chip's official name (from hardware ID)</td><td>${official?esc(official):'not in built-in list'}</td></tr>
+    <tr><td>Name Windows reports (editable)</td><td>${esc(g.name)}</td></tr>
+    <tr><td>Hardware ID</td><td>${esc(g.maker)} ${g.ven||''}:${g.dev}${pci?` &nbsp;<a href="${pci}" target="_blank" rel="noopener">look it up ↗</a>`:''}</td></tr>
+    <tr><td>Name vs chip</td><td style="font-family:var(--sans)">${rName}</td></tr>
+    ${rAd?`<tr><td>Ad vs chip</td><td style="font-family:var(--sans)">${rAd}</td></tr>`:''}
   </table></div>`;
 }
-function buildFake(){
-  const a=parseGpu(gpuProbe()),b=parseGpu(gpuProbe('high-performance'));
-  const two=a.dev&&b.dev&&a.dev!==b.dev;
+function renderFakeGpu(){
+  if(!fkGpuCache){const a=parseGpu(gpuProbe()),b=parseGpu(gpuProbe('high-performance'));fkGpuCache={a,b};}
+  const{a,b}=fkGpuCache,two=a.dev&&b.dev&&a.dev!==b.dev;
   $('#fkGpu').innerHTML=two?gpuCard(a,'GPU 1 (default)')+gpuCard(b,'GPU 2 (high performance)'):gpuCard(b.dev?b:a);
-  fkCompare();
 }
+function buildFake(){renderFakeGpu();fkCompare();}
 function fkCompare(){
   const real=navigator.hardwareConcurrency||0,want=parseInt(state.meta.fkThreads)||0,cpu=(state.meta.fkCpu||'').trim(),el=$('#fkCpuRes');
   $('#fkLookup').href='https://www.google.com/search?q='+encodeURIComponent((cpu||'laptop CPU')+' threads specifications');
