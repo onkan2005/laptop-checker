@@ -1,6 +1,6 @@
 # Used Laptop Checker
 
-A free, single-page web app for testing a second-hand laptop before you buy it. Open it **on the laptop you're checking** and go through each tab. It has 83 checks, and the report gives a verdict (walk away / negotiate / looks good) based on what failed.
+A free, single-page web app for testing a second-hand laptop before you buy it. Open it **on the laptop you're checking** and go through each tab. It has 94 checks, and the report gives a verdict (walk away / negotiate / looks good) based on what failed.
 
 ## What it tests
 
@@ -23,6 +23,7 @@ A free, single-page web app for testing a second-hand laptop before you buy it. 
 
 **Manual checklists** (with step-by-step instructions and copyable commands)
 - Body & physical: hinges, screws, swollen battery, liquid damage, lid/deck flex, charger
+- Opened or repaired?: screw and seam marks, rubber feet, warranty seals, replaced motherboard (blank BIOS serial), added RAM, swapped SSD, aftermarket battery, replaced screen, with ASUS-specific notes
 - Specs & health: CPU/RAM/GPU/storage verification, SSD health and wear (CrystalDiskInfo or PowerShell), temps, brand hardware diagnostics, crash/blue-screen history, BIOS lock
 - Battery: `powercfg /batteryreport`, macOS battery health, cycle count, unplug test
 - Ports & wireless: USB-A/C, HDMI, LAN, SD, Wi-Fi, Bluetooth, DC jack
